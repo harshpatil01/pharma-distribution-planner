@@ -1,21 +1,27 @@
-# Pharma Distribution Planner
+# Poland Regional Distribution Planner
 
-An interactive learning prototype that assigns synthetic city demand to regional warehouse hubs and shows how distance, safety stock and an illustrative cost proxy respond to each assumption.
+A simplified, interactive learning prototype that assigns synthetic city demand to regional warehouse hubs and shows how distance, safety stock and an illustrative cost proxy respond to each assumption.
 
-> **Synthetic data notice.** Every quantity, demand figure, cost, lead time and result in this demo is synthetic and illustrative. The distributor is fictional and the map is schematic. This is a learning prototype, not a real recommendation, deployment, pharmaceutical compliance tool or representation of any company.
+> **Synthetic data notice.** Every quantity, demand figure, cost, lead time and result in this demo is synthetic and illustrative. The distributor is fictional and the map is schematic. This is a learning prototype, not a real recommendation, deployment, compliance tool or representation of any company.
 
 **Live demo:** _link to be added once published_
 
 ## Context
 
-- **Origin:** university coursework at SRH Hamburg, May–June 2024, completed in a coursework context. The original work considered city demand, regional warehouse locations, delivery routes and lead times, operating costs and safety stock.
-- **Rebuilt as an interactive demo in 2026:** this repository is an independent rebuild by Harsh Patil, created as a learning exercise with Lovable and AI assistance and informed by the themes of that project.
-- **What it is not:** it is not employment or professional supply-chain planning experience, and it makes no claim of business impact. No original workbook, course slides, class exercises, course case or calculated results are included or reproduced.
+- **Origin:** university coursework at SRH Hamburg, May–June 2024, completed in a coursework context. At a high level, the coursework covered:
+  - demand and inventory schedules for four regions
+  - delivery sequences, with lead-time calculations
+  - vehicle operating costs, grouped by cost category
+  - safety-stock calculations
+- **Rebuilt as an interactive demo in 2026:** this repository is an independent, simplified learning prototype by Harsh Patil, created with Lovable and AI assistance and informed by the themes of that project. It uses a nearest-selected-hub heuristic and an illustrative cost proxy. It does **not** recreate the original route plans, delivery sequences or detailed vehicle-cost calculation.
+- **What it is not:** it is not employment or professional supply-chain planning experience, and it makes no claim of business impact. No original workbook, course slides, class exercises, course case, route sequences, city values, workbook formulas, calculated results or real route or cost figures are included or reproduced.
+- **Title:** "Poland Regional Distribution Planner" is a descriptive name for this rebuild, not the formal coursework title. The formal assignment brief is not reproduced.
 
-**Project question (summarised, not quoted from the assignment):** How can a regional pharmaceutical distributor assign city demand to warehouse hubs while balancing delivery distance, illustrative operating cost, lead time and safety stock?
+**Project question (my own summary, not a quotation from the assignment):** How can a regional distributor assign city demand to warehouse hubs while balancing delivery distance, illustrative operating cost, lead time and safety stock?
 
 ## Features
 
+- Side-by-side summary of what the 2024 coursework covered and what this simplified rebuild does
 - Persistent on-screen notice that all data is synthetic and the map is schematic
 - Schematic SVG map of Poland with 12 customer cities and 4 candidate hubs (no map tiles or external APIs)
 - Editable synthetic annual demand for every city
@@ -35,17 +41,17 @@ TanStack Start (React 19, TypeScript, Vite), Tailwind CSS v4, shadcn/ui primitiv
 
 ## Synthetic data
 
-City names are real Polish cities used only as labels. Positions come from rounded, approximate coordinates on a simplified planar projection, so distances are rough straight-line estimates. Demand values are invented round numbers. Hubs, rates and the distributor ("Kestrel Pharma Distribution") are fictional. Costs are in illustrative currency units (c.u.), not a real currency.
+City names are real Polish cities used only as labels. Positions come from rounded, approximate coordinates on a simplified planar projection, so distances are rough straight-line estimates. Demand values are invented round numbers. Hubs, rates and the distributor ("Kestrel Regional Distribution") are fictional. City labels and values were chosen independently for this demo, not taken from the coursework materials. Costs are in illustrative currency units (c.u.), not a real currency.
 
 ## Approach and formulas
 
-1. **Allocation.** Each city is assigned to the nearest selected hub by straight-line distance on the schematic projection: `distance = √((x_city − x_hub)² + (y_city − y_hub)²)`. Ties go to the hub listed first. This is not road routing.
+1. **Allocation (nearest-selected-hub heuristic).** Each city is assigned to the nearest selected hub by straight-line distance on the schematic projection: `distance = √((x_city − x_hub)² + (y_city − y_hub)²)`. Ties go to the hub listed first. This is not road routing.
 2. **Safety stock per hub.**
    - `daily demand = annual hub demand ÷ 250 working days`
    - `daily σ = daily demand × CV`
    - `safety stock = z × daily σ × √(lead time in days)`
    - z values: 90% → 1.2816, 95% → 1.6449, 98% → 2.0537
-3. **Illustrative cost proxy.**
+3. **Illustrative cost proxy** (not the original vehicle-cost calculation).
    - `transport proxy = Σ (city demand × distance × rate)`
    - `facility proxy = facility cost × number of selected hubs`
    - `total proxy = transport proxy + facility proxy`
@@ -68,7 +74,7 @@ src/
   lib/planner/model.ts        Synthetic data, presets and all calculations
   components/planner/
     Planner.tsx               Page state and layout
-    Intro.tsx                 Notice bar, header, scenario and question summary
+    Intro.tsx                 Notice bar, header, scenario, question summary, coursework vs rebuild
     Controls.tsx              Presets, hub switches and assumption controls
     SchematicMap.tsx          SVG schematic map
     Results.tsx               KPI strip, demand and cost bars, hub table
@@ -81,8 +87,9 @@ src/
 
 - All inputs are synthetic; results say nothing about any real network or company.
 - Distances are straight-line estimates on a schematic map, not road distances or travel times.
-- Nearest-hub assignment is a heuristic, not a facility-location optimisation.
-- No capacity, delivery frequency, fleet, product mix, cold chain or regulatory constraints.
+- Nearest-selected-hub assignment is a heuristic, not a facility-location optimisation, and it does not plan delivery sequences or routes.
+- Costs are a single illustrative proxy; vehicle operating costs are not broken down by category.
+- No capacity, delivery frequency, fleet, product mix or regulatory constraints.
 - Single textbook safety-stock formula with fixed lead time; lead-time variability and demand pooling effects are not modelled separately.
 
 ## What I learned

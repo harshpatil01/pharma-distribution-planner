@@ -1,5 +1,5 @@
 /**
- * Pharma Distribution Planner: illustrative model.
+ * Poland Regional Distribution Planner: illustrative model.
  *
  * Everything in this file is synthetic. City demand, hub positions, costs and
  * parameters are invented for a learning prototype and do not come from any

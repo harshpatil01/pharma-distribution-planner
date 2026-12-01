@@ -20,7 +20,7 @@ export function NoticeBar() {
 const GLANCE = [
   {
     title: "Business context",
-    body: "A fictional regional pharmaceutical distributor serves twelve Polish cities and is weighing which of four candidate warehouse hubs to operate.",
+    body: "A fictional regional distributor serves twelve Polish cities and is weighing which of four candidate warehouse hubs to operate.",
   },
   {
     title: "What the model demonstrates",
@@ -45,7 +45,7 @@ export function Intro() {
           <span className="text-foreground">Rebuilt as an interactive demo in 2026</span>
         </p>
         <h1 className="mt-3 max-w-3xl text-4xl leading-tight font-medium text-foreground sm:text-5xl">
-          Pharma Distribution Planner
+          Poland Regional Distribution Planner
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
           An interactive learning prototype that assigns city demand to regional warehouse hubs and
@@ -81,6 +81,20 @@ export function Intro() {
   );
 }
 
+const COURSEWORK = [
+  "Demand and inventory schedules for four regions",
+  "Delivery sequences, with lead-time calculations",
+  "Vehicle operating costs, grouped by cost category",
+  "Safety-stock calculations",
+];
+
+const REBUILD = [
+  "Assigns each city to its nearest selected hub by straight-line distance, a heuristic rather than an optimisation",
+  "Uses one illustrative cost proxy: units × distance × rate, plus a flat facility cost per hub",
+  "Calculates safety stock per hub with a single textbook formula",
+  "Does not recreate the original route plans or the detailed vehicle-cost calculation",
+];
+
 export function ScenarioSection() {
   return (
     <section aria-labelledby="scenario-heading" className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
@@ -90,8 +104,8 @@ export function ScenarioSection() {
             The fictional scenario
           </h2>
           <p className="mt-4 leading-relaxed text-muted-foreground">
-            Kestrel Pharma Distribution is an invented company used only for this demo. It supplies
-            pharmacies and clinics in twelve cities from up to four candidate regional hubs. Every
+            Kestrel Regional Distribution is an invented company used only for this demo. It supplies
+            customers in twelve cities from up to four candidate regional hubs. Every
             demand figure, cost rate and lead time on this page is made up to illustrate the
             reasoning; none represents a real company, market or coursework result.
           </p>
@@ -101,13 +115,44 @@ export function ScenarioSection() {
             Project question, summarised
           </p>
           <p className="mt-3 font-serif text-2xl leading-snug text-foreground">
-            How can a regional pharmaceutical distributor assign city demand to warehouse hubs while
+            How can a regional distributor assign city demand to warehouse hubs while
             balancing delivery distance, illustrative operating cost, lead time and safety stock?
           </p>
           <p className="mt-4 text-sm text-muted-foreground">
-            A reconstruction of the coursework theme in my own words, not a quotation from the
-            assignment. The original work considered city demand, regional warehouse locations,
-            delivery routes and lead times, operating costs and safety stock.
+            My own summary of the coursework theme, not a quotation from the assignment. The formal
+            brief and project title are not reproduced; the page title is a descriptive name for
+            this rebuild.
+          </p>
+        </div>
+      </div>
+
+      <h3 className="sr-only">Original coursework and this rebuild</h3>
+      <div className="mt-10 grid gap-6 md:grid-cols-2">
+        <div className="rounded-lg border border-border p-6">
+          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            2024 coursework, at a high level
+          </p>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-foreground marker:text-primary">
+            {COURSEWORK.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+          <p className="mt-4 text-sm text-muted-foreground">
+            None of its workbooks, case details, route sequences, city values or calculated results
+            appear on this page.
+          </p>
+        </div>
+        <div className="rounded-lg border border-primary/40 bg-primary/5 p-6">
+          <p className="text-xs font-semibold tracking-wider text-primary uppercase">
+            This 2026 rebuild, simplified
+          </p>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-foreground marker:text-primary">
+            {REBUILD.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+          <p className="mt-4 text-sm text-muted-foreground">
+            An independent learning prototype on synthetic inputs and a schematic map.
           </p>
         </div>
       </div>

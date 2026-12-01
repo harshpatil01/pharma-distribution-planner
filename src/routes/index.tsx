@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Planner } from "@/components/planner/Planner";
 
-const TITLE = "Pharma Distribution Planner · Interactive learning prototype";
+const TITLE = "Poland Regional Distribution Planner · Interactive learning prototype";
 const DESCRIPTION =
-  "Interactive demo with fully synthetic data: assign city demand to regional hubs and explore distance, safety stock and illustrative cost proxies. Rebuilt in 2026 from SRH Hamburg coursework.";
+  "Interactive demo with fully synthetic data: assign city demand to regional hubs and explore distance, safety stock and illustrative cost proxies. A simplified 2026 rebuild informed by SRH Hamburg coursework.";
 
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).

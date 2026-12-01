@@ -130,10 +130,10 @@ export function Limitations() {
   const items = [
     "All demand, costs, lead times and parameters are synthetic. No original coursework data, workbook or results are used or reproduced.",
     "The map is schematic. City and hub positions are approximate, and distances are straight-line estimates, not road distances or travel times.",
-    "Nearest-hub assignment is a heuristic. It is not a facility-location optimisation and does not search for the best set of hubs.",
-    "No capacity limits, service-time constraints, delivery frequency, fleet, product mix, cold chain or regulatory requirements are modelled.",
+    "Nearest-selected-hub assignment is a heuristic. It is not a facility-location optimisation, does not plan delivery sequences or routes, and does not search for the best set of hubs.",
+    "Costs are one illustrative proxy. Vehicle operating costs are not broken down by category, and no capacity limits, service-time constraints, delivery frequency, fleet, product mix or regulatory requirements are modelled.",
     "Safety stock uses a single textbook formula with normally distributed demand and fixed lead time; lead-time variability is ignored.",
-    "It is a learning prototype, not a recommendation, a deployed tool, a pharmaceutical compliance tool or a representation of any real company.",
+    "It is a learning prototype, not a recommendation, a deployed tool, a compliance tool or a representation of any real company.",
   ];
   return (
     <section aria-labelledby="limits-heading" className="border-t border-border bg-muted/40">
@@ -163,17 +163,25 @@ export function About() {
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             The original was university coursework at SRH Hamburg in May–June 2024, completed in a
-            coursework context. This page is an independent 2026 rebuild by Harsh Patil, created as
-            an interactive learning exercise with Lovable and AI assistance and informed by the
-            themes of that project. It is not employment or professional supply-chain planning
+            coursework context. At a high level it worked through demand and inventory schedules for
+            four regions, delivery sequences with lead-time calculations, vehicle operating-cost
+            categories and safety-stock calculations.
+          </p>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            This page is an independent 2026 rebuild by Harsh Patil: a simplified learning prototype
+            created with Lovable and AI assistance. It uses a nearest-selected-hub heuristic and an
+            illustrative cost proxy, and does not recreate the original route plans or detailed
+            vehicle-cost calculation. It is not employment or professional supply-chain planning
             experience, and it makes no claim of business impact.
           </p>
         </div>
         <div className="text-sm leading-relaxed text-muted-foreground lg:pt-2">
           <p>
-            No original workbook, course slides, class exercises, course case or calculated results
-            are included. City names are real places used only as labels; the distributor, figures
-            and hub sites are fictional.
+            No original workbook, course slides, class exercises, course case, route sequences, city
+            values, workbook formulas or calculated results are included. The formal assignment brief and
+            title are not reproduced; "Poland Regional Distribution Planner" is a descriptive name
+            for this rebuild. City names are real places used only as labels; the distributor,
+            figures and hub sites are fictional.
           </p>
           <p className="mt-4">
             Code for this rebuild is released under the MIT License, © 2026 Harsh Patil. The licence
