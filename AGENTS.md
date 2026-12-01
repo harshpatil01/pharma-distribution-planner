@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All planner data, formulas and presets live in `src/lib/planner/model.ts` as pure functions; components only render results. Why: keeps every calculation transparent and in one auditable place.
+- The demo uses only synthetic, invented data and a schematic hand-built SVG map with no map tiles or external APIs. Why: the portfolio must never reproduce coursework data or depend on outside services.
+- Distances are Euclidean on the simplified `project()` coordinates and must be labelled straight-line estimates. Why: avoids implying road routing accuracy.
+- Hub colours use the `--hub-1..4` tokens via the literal class map in `src/components/planner/tones.ts`. Why: Tailwind only generates classes it can see literally.
+- Every monetary value uses the `c.u.` (illustrative currency units) label. Why: no figure should read as a real currency amount.
