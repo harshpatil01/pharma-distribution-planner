@@ -124,12 +124,16 @@ src/
 - The safety-stock model is a single textbook form, with independent regional demand assumed when pooling.
 - The warehouse and order-flow modules are qualitative and conceptual; they model no capacity, throughput, stock on hand or real systems.
 
-## What I learned
+## What this prototype demonstrates
 
-- Splitting a spreadsheet-style model into small pure functions makes each assumption visible and testable.
-- Consolidating to one warehouse lowers pooled safety stock but lengthens routes and raises fleet cost, so the trade-off depends on which costs dominate.
-- Service level and lead-time variability move safety stock more than intuition suggests, especially at the upper end of the service-level range.
-- Stating clearly what is synthetic, what comes from source themes and what is not claimed matters as much as the model when presenting analysis to others.
+These notes describe what the current prototype visibly does. They are not personal experiences or conclusions from the original coursework.
+
+- **Planning assumptions are explicit.** Every input (demand, service level, working days, demand variability, lead times, route stops and fleet cost rates) is an editable, labelled synthetic value, and the formulas behind each result are shown in the app and listed above.
+- **Service level and lead-time variation stay visible in safety stock.** The Inventory module shows the z value, demand variability and both average lead time and lead-time variability as separate terms, so changing any one of them visibly changes the regional safety-stock results.
+- **Heuristic location estimates are distinguished from optimisation.** Centre-of-gravity sites and nearest-neighbour route ordering are labelled as educational heuristics, and distances as straight-line estimates, not as facility-location or vehicle-routing optimisation.
+- **One shared synthetic scenario drives consistent views.** A single scenario state feeds every module and the KPI scorecard, so a demand edit, route change or preset updates the related figures everywhere at once.
+
+The 2026 rebuild was made independently by Harsh Patil with Lovable and AI assistance, informed by SRH Hamburg coursework themes.
 
 ## License
 
