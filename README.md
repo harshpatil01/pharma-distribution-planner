@@ -4,7 +4,7 @@ An interactive supply-chain planning studio on synthetic data. Seven linked modu
 
 > **Synthetic data notice.** Every market, quantity, demand figure, position, cost, lead time and result in this demo is synthetic and illustrative. The distributor is fictional and the geography is schematic. This is a learning prototype, not a real recommendation, connected system, deployment, compliance tool or representation of any company.
 
-**Live demo:** _link to be added once published_
+**Live demo:** [hub-and-harbor-scenarios.lovable.app](https://hub-and-harbor-scenarios.lovable.app)
 
 **Label:** independent interactive rebuild, 2026, informed by SRH Hamburg university coursework (May–June 2024).
 
