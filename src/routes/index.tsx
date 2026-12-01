@@ -1,13 +1,24 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { Planner } from "@/components/planner/Planner";
+import { isModuleId } from "@/components/planner/studio-types";
 
 const TITLE = "Poland Regional Distribution Planner · Interactive learning prototype";
 const DESCRIPTION =
-  "Interactive demo with fully synthetic data: assign city demand to regional hubs and explore distance, safety stock and illustrative cost proxies. A simplified 2026 rebuild informed by SRH Hamburg coursework.";
+  "A supply-chain planning studio on fully synthetic data: zoning, safety stock, route sequences, fleet cost, warehouse options, a mock order flow and a live scorecard. An independent 2026 rebuild informed by SRH Hamburg coursework.";
+
+// Selected studio module lives in the URL (?module=inventory) so a view can be shared.
+// Hand-written validator: the project uses zod 4, which the zod adapter does not support.
+type Search = { module?: string };
+function validateSearch(search: Record<string, unknown>): Search {
+  const m = search["module"];
+  return typeof m === "string" ? { module: m } : {};
+}
 
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  validateSearch,
+  search: { middlewares: [stripSearchParams({ module: "network" })] },
   head: () => ({
     meta: [
       { title: TITLE },
@@ -22,5 +33,14 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return <Planner />;
+  const { module } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  return (
+    <Planner
+      module={module && isModuleId(module) ? module : "network"}
+      onModuleChange={(m) =>
+        navigate({ search: (prev) => ({ ...prev, module: m }), replace: true, resetScroll: false })
+      }
+    />
+  );
 }

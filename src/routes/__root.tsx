@@ -84,14 +84,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Interactive learning prototype with synthetic data: assigning city demand to regional hubs.",
+          "Interactive supply-chain planning studio on synthetic data: zoning, inventory, routes, fleet cost and KPIs.",
       },
       { name: "author", content: "Harsh Patil" },
       { property: "og:title", content: "Poland Regional Distribution Planner" },
       {
         property: "og:description",
         content:
-          "Interactive learning prototype with synthetic data: assigning city demand to regional hubs.",
+          "Interactive supply-chain planning studio on synthetic data: zoning, inventory, routes, fleet cost and KPIs.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

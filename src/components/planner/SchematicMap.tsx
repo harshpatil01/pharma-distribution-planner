@@ -1,190 +1,188 @@
+import { useId } from "react";
 import { cn } from "@/lib/utils";
-import { CITIES, HUBS, OUTLINE, type ModelResult, type Params } from "@/lib/planner/model";
+import { NODES, OUTLINE, REGIONS, ZONE_CENTER, type RegionId } from "@/lib/planner/data";
+import type { StudioResult } from "@/lib/planner/model";
 import { tone } from "./tones";
 
-type Anchor = "start" | "end" | "middle";
-const CITY_LABEL: Record<string, { dx: number; dy: number; anchor: Anchor }> = {
-  gdansk: { dx: 14, dy: 5, anchor: "start" },
-  szczecin: { dx: 14, dy: 5, anchor: "start" },
-  bydgoszcz: { dx: -14, dy: 5, anchor: "end" },
-  bialystok: { dx: 0, dy: 30, anchor: "middle" },
-  poznan: { dx: -15, dy: 5, anchor: "end" },
-  warszawa: { dx: 18, dy: -8, anchor: "start" },
-  lodz: { dx: -15, dy: 5, anchor: "end" },
-  wroclaw: { dx: -15, dy: 5, anchor: "end" },
-  lublin: { dx: 14, dy: 5, anchor: "start" },
-  katowice: { dx: -15, dy: 5, anchor: "end" },
-  krakow: { dx: 18, dy: 8, anchor: "start" },
-  rzeszow: { dx: 14, dy: 5, anchor: "start" },
-};
-
-const HUB_LABEL: Record<string, { dx: number; dy: number; anchor: Anchor }> = {
-  north: { dx: 20, dy: 7, anchor: "start" },
-  west: { dx: -20, dy: 7, anchor: "end" },
-  central: { dx: 0, dy: 34, anchor: "middle" },
-  south: { dx: 0, dy: 36, anchor: "middle" },
-};
-
 function radius(demand: number) {
-  return 5 + Math.sqrt(Math.max(0, demand) / 1000) * 1.5;
+  return 6 + Math.sqrt(Math.max(0, demand) / 1000) * 1.6;
 }
 
 interface Props {
-  params: Params;
+  result: StudioResult;
   demand: Record<string, number>;
-  result: ModelResult;
-  onToggleHub: (id: string) => void;
+  /** "network" shows zones, spokes and sites; "route" draws one region's stop sequence. */
+  mode: "network" | "route";
+  routeRegion?: RegionId;
+  highlightNode?: string;
+  title: string;
 }
 
-export function SchematicMap({ params, demand, result, onToggleHub }: Props) {
+export function SchematicMap({ result, demand, mode, routeRegion, highlightNode, title }: Props) {
+  const uid = useId();
+  const clipId = `${uid}-clip`;
+  const titleId = `${uid}-title`;
+  const descId = `${uid}-desc`;
   const outline = OUTLINE.map((p) => `${p.x},${p.y}`).join(" ");
-  const allocationByCity = new Map(result.allocations.map((a) => [a.city.id, a]));
+  const regionOf = new Map(REGIONS.map((r) => [r.id, r]));
+  const siteFor = new Map(result.regions.map((r) => [r.region.id, r.site]));
+  const consolidated = result.sites.length === 1;
+  const route = routeRegion ? result.routes.find((r) => r.region.id === routeRegion) : undefined;
+  const onRoute = new Map(route?.stops.map((s, i) => [s.id, i + 1]) ?? []);
 
-  const summary = result.hubs
-    .map((h) => `${h.hub.name} serves ${h.cities.map((c) => c.city.name).join(", ") || "no cities"}`)
-    .join(". ");
+  const desc =
+    mode === "route" && route
+      ? `${route.region.name} route from ${route.depotLabel}: ${route.stops.map((s) => s.label).join(", ") || "no stops"}, then back.`
+      : result.sites.map((s) => `${s.label} at schematic x ${Math.round(s.point.x)}, y ${Math.round(s.point.y)}`).join(". ");
 
   return (
-    <figure className="m-0">
-      <svg
-        viewBox="-10 -10 720 690"
-        role="img"
-        aria-labelledby="map-title map-desc"
-        className="h-auto w-full"
-      >
-        <title id="map-title">Schematic map of city-to-hub assignments in Poland</title>
-        <desc id="map-desc">
-          Schematic, not to scale. Positions are approximate and illustrative. {summary}.
-        </desc>
+    <figure className="m-0 min-w-0">
+      <svg viewBox="-10 -10 720 680" role="img" aria-labelledby={`${titleId} ${descId}`} className="h-auto w-full">
+        <title id={titleId}>{title}</title>
+        <desc id={descId}>Schematic, not to scale; synthetic positions. {desc}</desc>
+        <defs>
+          <clipPath id={clipId}>
+            <polygon points={outline} />
+          </clipPath>
+        </defs>
 
-        <polygon
-          points={outline}
-          className="fill-map-land stroke-map-edge"
-          strokeWidth={2}
-          strokeLinejoin="round"
-          strokeDasharray="6 4"
-        />
+        <polygon points={outline} className="fill-map-land stroke-map-edge" strokeWidth={2} strokeLinejoin="round" strokeDasharray="6 4" />
 
-        {/* Assignment lines (straight-line estimate, not road routes) */}
+        {/* Zoning: two diagonals through the zone centre, clipped to the outline */}
+        <g clipPath={`url(#${clipId})`} aria-hidden="true">
+          <line x1={0} y1={0} x2={ZONE_CENTER.x * 2} y2={ZONE_CENTER.y * 2} className="stroke-map-edge" strokeWidth={1.5} strokeDasharray="3 6" />
+          <line x1={ZONE_CENTER.x * 2} y1={0} x2={0} y2={ZONE_CENTER.y * 2} className="stroke-map-edge" strokeWidth={1.5} strokeDasharray="3 6" />
+        </g>
+
+        {mode === "network" ? (
+          <g aria-hidden="true">
+            {NODES.map((n) => {
+              const site = siteFor.get(n.region);
+              const r = regionOf.get(n.region);
+              if (!site || !r) return null;
+              return (
+                <line key={n.id} x1={n.x} y1={n.y} x2={site.x} y2={site.y} className={cn(tone(r).stroke, "transition-all duration-300")} strokeWidth={1.75} strokeOpacity={0.45} />
+              );
+            })}
+          </g>
+        ) : null}
+
+        {mode === "route" && route && route.stops.length > 0 ? (
+          <polyline
+            aria-hidden="true"
+            points={[route.depot, ...route.stops, route.depot].map((p) => `${p.x},${p.y}`).join(" ")}
+            className={cn(tone(route.region).stroke, "fill-none transition-all duration-300")}
+            strokeWidth={3}
+            strokeLinejoin="round"
+          />
+        ) : null}
+
+        {/* Market nodes */}
         <g aria-hidden="true">
-          {result.allocations.map((a) => (
-            <line
-              key={a.city.id}
-              x1={a.city.x}
-              y1={a.city.y}
-              x2={a.hub.x}
-              y2={a.hub.y}
-              className={cn(tone(a.hub).stroke, "transition-all duration-300")}
-              strokeWidth={2}
-              strokeOpacity={0.55}
-            />
+          {NODES.map((n) => {
+            const r = regionOf.get(n.region);
+            if (!r) return null;
+            const t = tone(r);
+            const stopNo = onRoute.get(n.id);
+            const faded = mode === "route" && stopNo === undefined;
+            const highlighted = highlightNode === n.id;
+            return (
+              <g key={n.id} opacity={faded ? 0.35 : 1} className="transition-opacity">
+                {highlighted ? <circle cx={n.x} cy={n.y} r={radius(demand[n.id] ?? 0) + 7} className="fill-none stroke-foreground" strokeWidth={2} strokeDasharray="4 3" /> : null}
+                <circle cx={n.x} cy={n.y} r={radius(demand[n.id] ?? 0)} className={cn(t.fill, t.stroke, "transition-all duration-300")} fillOpacity={0.2} strokeWidth={2} />
+                {stopNo !== undefined ? (
+                  <>
+                    <circle cx={n.x} cy={n.y} r={11} className={cn(t.fill)} />
+                    <text x={n.x} y={n.y + 5} textAnchor="middle" className="fill-card font-sans" fontSize={14} fontWeight={700}>
+                      {stopNo}
+                    </text>
+                  </>
+                ) : (
+                  <circle cx={n.x} cy={n.y} r={3} className={t.fill} />
+                )}
+              </g>
+            );
+          })}
+        </g>
+
+        {/* Regional centres of gravity when the network is consolidated */}
+        {mode === "network" && consolidated ? (
+          <g aria-hidden="true">
+            {result.regions.map((r) => (
+              <g key={r.region.id} className={tone(r.region).stroke}>
+                <line x1={r.cog.x - 8} y1={r.cog.y} x2={r.cog.x + 8} y2={r.cog.y} strokeWidth={2} />
+                <line x1={r.cog.x} y1={r.cog.y - 8} x2={r.cog.x} y2={r.cog.y + 8} strokeWidth={2} />
+              </g>
+            ))}
+          </g>
+        ) : null}
+
+        {/* Warehouse sites */}
+        <g aria-hidden="true">
+          {(mode === "route" && route ? [{ label: route.depotLabel, point: route.depot, regions: [route.region.id] }] : result.sites).map((s) => {
+            const r = s.regions.length === 1 ? regionOf.get(s.regions[0]!) : undefined;
+            const fill = consolidated ? "fill-foreground" : r ? tone(r).fill : "fill-foreground";
+            return (
+              <g key={s.label} className="transition-all duration-300">
+                <rect x={s.point.x - 13} y={s.point.y - 13} width={26} height={26} rx={2} transform={`rotate(45 ${s.point.x} ${s.point.y})`} className={cn(fill, "stroke-card")} strokeWidth={3} />
+                <text x={s.point.x} y={s.point.y + 5} textAnchor="middle" className="fill-card font-sans" fontSize={14} fontWeight={700}>
+                  {r && !consolidated ? r.code : "C"}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+
+        {/* Market labels last, so sites never cover them */}
+        <g aria-hidden="true">
+          {NODES.map((n) => (
+            <text
+              key={n.id}
+              x={n.x + 14}
+              y={n.y - 12}
+              opacity={mode === "route" && !onRoute.has(n.id) ? 0.45 : 1}
+              className="fill-foreground stroke-card font-sans"
+              strokeWidth={4}
+              paintOrder="stroke"
+              fontSize={20}
+              fontWeight={500}
+            >
+              {n.id}
+            </text>
           ))}
         </g>
 
-        {/* Cities */}
-        <g aria-hidden="true">
-          {CITIES.map((c) => {
-            const a = allocationByCity.get(c.id);
-            const t = a ? tone(a.hub) : null;
-            const l = CITY_LABEL[c.id] ?? { dx: 12, dy: 5, anchor: "start" as Anchor };
-            return (
-              <g key={c.id}>
-                <circle
-                  cx={c.x}
-                  cy={c.y}
-                  r={radius(demand[c.id] ?? 0)}
-                  className={cn(t?.fill, t?.stroke, "transition-all duration-300")}
-                  fillOpacity={0.22}
-                  strokeWidth={2}
-                />
-                <circle cx={c.x} cy={c.y} r={2.5} className={t?.fill} />
-                <text
-                  x={c.x + l.dx}
-                  y={c.y + l.dy}
-                  textAnchor={l.anchor}
-                  className="fill-foreground font-sans"
-                  fontSize={19}
-                >
-                  {c.name}
-                </text>
-              </g>
-            );
-          })}
-        </g>
-
-        {/* Hubs (mouse shortcut; switches in the controls are the accessible path) */}
-        <g aria-hidden="true">
-          {HUBS.map((h) => {
-            const on = params.activeHubs.includes(h.id);
-            const locked = on && params.activeHubs.length === 1;
-            const t = tone(h);
-            const l = HUB_LABEL[h.id] ?? { dx: 0, dy: -18, anchor: "middle" as Anchor };
-            return (
-              <g
-                key={h.id}
-                onClick={() => {
-                  if (!locked) onToggleHub(h.id);
-                }}
-                className={cn(locked ? "cursor-not-allowed" : "cursor-pointer", "group")}
-              >
-                <rect x={h.x - 18} y={h.y - 18} width={36} height={36} fill="transparent" />
-                <rect
-                  x={h.x - 9}
-                  y={h.y - 9}
-                  width={18}
-                  height={18}
-                  rx={2}
-                  transform={`rotate(45 ${h.x} ${h.y})`}
-                  className={cn(
-                    "transition-all",
-                    on ? cn(t.fill, "stroke-card") : "fill-card stroke-muted-foreground",
-                    "group-hover:opacity-80",
-                  )}
-                  strokeWidth={on ? 2.5 : 2}
-                  strokeDasharray={on ? undefined : "4 3"}
-                />
-                <text
-                  x={h.x + l.dx}
-                  y={h.y + l.dy}
-                  textAnchor={l.anchor}
-                  className={cn("font-sans", on ? "fill-foreground" : "fill-muted-foreground")}
-                  fontSize={18}
-                  fontWeight={600}
-                >
-                  {h.name}
-                </text>
-              </g>
-            );
-          })}
-        </g>
-
-        {/* Scale bar, schematic */}
-        <g aria-hidden="true" transform="translate(10 660)">
+        <g aria-hidden="true" transform="translate(10 655)">
           <line x1={0} y1={0} x2={100} y2={0} className="stroke-muted-foreground" strokeWidth={2} />
           <line x1={0} y1={-5} x2={0} y2={5} className="stroke-muted-foreground" strokeWidth={2} />
           <line x1={100} y1={-5} x2={100} y2={5} className="stroke-muted-foreground" strokeWidth={2} />
-          <text x={110} y={5} className="fill-muted-foreground font-sans" fontSize={16}>
-            approx. 100 km (schematic)
+          <text x={110} y={5} className="fill-muted-foreground font-sans" fontSize={15}>
+            approx. 100 schematic km
           </text>
         </g>
       </svg>
       <figcaption className="mt-3 space-y-2 text-xs text-muted-foreground">
         <span className="block">
-          Schematic layout on a simplified projection. City positions are approximate and
-          illustrative; lines show a straight-line assignment, not road routes.
+          Schematic outline and invented market positions, not to scale. Lines are straight-line
+          estimates, not road routes.
         </span>
         <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          {REGIONS.map((r) => (
+            <span key={r.id} className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className={cn("size-2.5 rounded-full", tone(r).bg)} />
+              {r.name}
+            </span>
+          ))}
           <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" className="size-2.5 rotate-45 rounded-[1px] bg-primary" />
-            Selected hub
+            <span aria-hidden="true" className="size-2.5 rotate-45 rounded-[1px] bg-foreground" />
+            {consolidated ? "Warehouse site (C = central)" : "Warehouse site (letter = region)"}
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="size-2.5 rotate-45 rounded-[1px] border border-dashed border-muted-foreground"
-            />
-            Not selected
-          </span>
+          {mode === "network" && consolidated ? (
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className="font-mono text-sm leading-none text-foreground">+</span>
+              Regional centre of gravity
+            </span>
+          ) : null}
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden="true" className="size-2.5 rounded-full border border-primary" />
             Circle size = synthetic demand

@@ -1,318 +1,402 @@
 /**
- * Poland Regional Distribution Planner: illustrative model.
+ * Poland Regional Distribution Planner: every calculation in the studio.
  *
- * Everything in this file is synthetic. City demand, hub positions, costs and
- * parameters are invented for a learning prototype and do not come from any
- * coursework, company or real dataset. Positions are rough approximations on a
- * simplified planar projection and exist only to make the schematic map readable.
+ * Pure functions on synthetic inputs (see data.ts). These are independently
+ * chosen textbook models for a learning prototype; they are not a reproduction
+ * of any coursework workbook calculation. Distances are straight-line on the
+ * schematic coordinates, not road routing.
  */
+import {
+  CURRENCY_LABEL,
+  DEFAULT_DEMAND,
+  DEFAULT_PARAMS,
+  DEFAULT_ROUTES,
+  NODES,
+  PRESETS,
+  REGIONS,
+  type MarketNode,
+  type Preset,
+  type Params,
+  type Point,
+  type PresetId,
+  type Region,
+  type RegionId,
+  type WeightMode,
+} from "./data";
+import { DEFAULT_WAREHOUSE, type WarehouseChoices } from "./content";
 
-export type ServiceLevel = 90 | 95 | 98;
-
-/** Standard normal z-scores (one-sided) for the three service-level presets. */
-export const Z_VALUES: Record<ServiceLevel, number> = {
-  90: 1.2816,
-  95: 1.6449,
-  98: 2.0537,
-};
-
-export const SERVICE_LEVELS: ServiceLevel[] = [90, 95, 98];
-
-/** Demo assumption: working days per year used to convert annual to daily demand. */
-export const WORKING_DAYS_PER_YEAR = 250;
-
-/** Currency label for every monetary proxy. "c.u." = illustrative currency units. */
-export const CURRENCY_LABEL = "c.u.";
-
-export interface Point {
-  x: number;
-  y: number;
+export interface StudioState {
+  params: Params;
+  demand: Record<string, number>;
+  routes: Record<RegionId, string[]>;
+  weightMode: WeightMode;
+  warehouse: WarehouseChoices;
+  presetId: PresetId | null;
 }
 
-export interface City extends Point {
-  id: string;
-  name: string;
-}
-
-export interface Hub extends Point {
-  id: string;
-  name: string;
-  area: string;
-  /** Index into the hub colour tokens (--hub-1 ... --hub-4). */
-  tone: 1 | 2 | 3 | 4;
-}
-
-/**
- * Simplified planar projection: approx. lon/lat to schematic "km".
- * x grows eastward, y grows southward. Accuracy is deliberately rough.
- */
-export function project(lon: number, lat: number): Point {
+export function initialState(): StudioState {
   return {
-    x: Math.round((lon - 14) * 68),
-    y: Math.round((54.9 - lat) * 111),
+    params: { ...DEFAULT_PARAMS },
+    demand: { ...DEFAULT_DEMAND },
+    routes: {
+      north: [...DEFAULT_ROUTES.north],
+      west: [...DEFAULT_ROUTES.west],
+      east: [...DEFAULT_ROUTES.east],
+      south: [...DEFAULT_ROUTES.south],
+    },
+    weightMode: "demand",
+    warehouse: { ...DEFAULT_WAREHOUSE },
+    presetId: "baseline",
   };
 }
 
-function city(id: string, name: string, lon: number, lat: number): City {
-  return { id, name, ...project(lon, lat) };
-}
-
-export const CITIES: City[] = [
-  city("gdansk", "Gdańsk", 18.65, 54.35),
-  city("szczecin", "Szczecin", 14.55, 53.43),
-  city("bydgoszcz", "Bydgoszcz", 18.0, 53.12),
-  city("bialystok", "Białystok", 23.16, 53.13),
-  city("poznan", "Poznań", 16.93, 52.41),
-  city("warszawa", "Warszawa", 21.01, 52.23),
-  city("lodz", "Łódź", 19.46, 51.76),
-  city("wroclaw", "Wrocław", 17.04, 51.11),
-  city("lublin", "Lublin", 22.57, 51.25),
-  city("katowice", "Katowice", 19.02, 50.26),
-  city("krakow", "Kraków", 19.94, 50.06),
-  city("rzeszow", "Rzeszów", 22.0, 50.04),
-];
-
-export const HUBS: Hub[] = [
-  { id: "north", name: "Hub North", area: "Toruń area", tone: 1, ...project(18.6, 53.0) },
-  { id: "west", name: "Hub West", area: "Leszno area", tone: 2, ...project(16.6, 51.85) },
-  { id: "central", name: "Hub Central", area: "Warszawa area", tone: 3, ...project(20.8, 52.1) },
-  { id: "south", name: "Hub South", area: "Upper Silesia area", tone: 4, ...project(19.5, 50.2) },
-];
-
-/** Simplified, schematic outline of Poland (not a survey-accurate border). */
-export const OUTLINE: Point[] = (
-  [
-    [14.2, 53.9], [16.0, 54.25], [17.0, 54.6], [18.3, 54.8], [18.6, 54.45],
-    [19.6, 54.45], [22.8, 54.4], [23.5, 54.0], [23.9, 53.2], [23.6, 52.6],
-    [23.2, 52.2], [23.7, 51.6], [24.1, 50.9], [23.5, 50.4], [22.7, 49.6],
-    [22.6, 49.1], [21.5, 49.4], [20.3, 49.4], [19.5, 49.6], [18.8, 49.5],
-    [18.0, 50.0], [17.0, 50.3], [16.3, 50.6], [15.0, 51.0], [14.8, 51.5],
-    [14.6, 52.2], [14.1, 52.8], [14.4, 53.3],
-  ] as const
-).map(([lon, lat]) => project(lon, lat));
-
-/** Synthetic annual demand in units per year. Round numbers, invented for the demo. */
-export const DEFAULT_DEMAND: Record<string, number> = {
-  gdansk: 22000,
-  szczecin: 15000,
-  bydgoszcz: 12000,
-  bialystok: 9000,
-  poznan: 20000,
-  warszawa: 45000,
-  lodz: 21000,
-  wroclaw: 24000,
-  lublin: 11000,
-  katowice: 26000,
-  krakow: 28000,
-  rzeszow: 10000,
-};
-
-export interface Params {
-  activeHubs: string[];
-  serviceLevel: ServiceLevel;
-  /** Coefficient of variation of daily demand (0-1). */
-  cv: number;
-  leadTimeDays: number;
-  /** Annual facility-cost proxy per selected hub (c.u./year). */
-  facilityCost: number;
-  /** Transport-cost proxy (c.u. per unit per km). */
-  transportRate: number;
-}
-
-export interface Scenario {
-  params: Params;
-  demand: Record<string, number>;
-}
-
-export const DEFAULT_PARAMS: Params = {
-  activeHubs: HUBS.map((h) => h.id),
-  serviceLevel: 95,
-  cv: 0.25,
-  leadTimeDays: 3,
-  facilityCost: 250000,
-  transportRate: 0.02,
-};
-
-export interface Preset {
-  id: string;
-  label: string;
-  description: string;
-  build: () => Scenario;
-}
-
-function scaled(ids: string[], factor: number): Record<string, number> {
-  const next = { ...DEFAULT_DEMAND };
-  for (const id of ids) {
-    next[id] = Math.round(((next[id] ?? 0) * factor) / 100) * 100;
-  }
-  return next;
-}
-
-export const PRESETS: Preset[] = [
-  {
-    id: "baseline",
-    label: "Baseline",
-    description: "All four candidate hubs, 95% service level, 3-day lead time.",
-    build: () => ({ params: { ...DEFAULT_PARAMS }, demand: { ...DEFAULT_DEMAND } }),
-  },
-  {
-    id: "two-hub",
-    label: "Two-hub consolidation",
-    description: "Only Central and South open; longer 4-day lead time.",
-    build: () => ({
-      params: { ...DEFAULT_PARAMS, activeHubs: ["central", "south"], leadTimeDays: 4 },
-      demand: { ...DEFAULT_DEMAND },
-    }),
-  },
-  {
-    id: "high-service",
-    label: "High service, volatile demand",
-    description: "98% service level with demand variability raised to 40%.",
-    build: () => ({
-      params: { ...DEFAULT_PARAMS, serviceLevel: 98, cv: 0.4 },
-      demand: { ...DEFAULT_DEMAND },
-    }),
-  },
-  {
-    id: "south-shift",
-    label: "Southern demand shift",
-    description: "Demand in four southern cities +30%; North hub closed.",
-    build: () => ({
-      params: { ...DEFAULT_PARAMS, activeHubs: ["west", "central", "south"] },
-      demand: scaled(["wroclaw", "katowice", "krakow", "rzeszow"], 1.3),
-    }),
-  },
-];
-
-/** Straight-line (Euclidean) distance on the schematic projection, in approx. km. */
+/** Straight-line (Euclidean) distance on the schematic coordinates, in approx. km. */
 export function distance(a: Point, b: Point): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-export interface CityAllocation {
-  city: City;
-  demand: number;
-  hub: Hub;
-  distanceKm: number;
-  transportCost: number;
-}
-
-export interface HubResult {
-  hub: Hub;
-  cities: CityAllocation[];
-  annualDemand: number;
-  dailyDemand: number;
-  dailySigma: number;
-  safetyStock: number;
-  weightedAvgDistance: number;
-  maxDistance: number;
-  transportCost: number;
-  facilityCost: number;
-}
-
-export interface ModelResult {
-  allocations: CityAllocation[];
-  hubs: HubResult[];
-  z: number;
-  totals: {
-    annualDemand: number;
-    safetyStock: number;
-    weightedAvgDistance: number;
-    transportCost: number;
-    facilityCost: number;
-    totalCost: number;
+/**
+ * Centre of gravity: x* = Σ(w·x) / Σw, y* = Σ(w·y) / Σw.
+ * Falls back to equal weights when every weight is zero. Returns null for no points.
+ */
+export function centerOfGravity(points: { x: number; y: number; w: number }[]): Point | null {
+  if (points.length === 0) return null;
+  const total = points.reduce((s, p) => s + Math.max(0, p.w), 0);
+  const ws = total > 0 ? points.map((p) => Math.max(0, p.w)) : points.map(() => 1);
+  const sum = ws.reduce((s, w) => s + w, 0);
+  return {
+    x: points.reduce((s, p, i) => s + p.x * (ws[i] ?? 0), 0) / sum,
+    y: points.reduce((s, p, i) => s + p.y * (ws[i] ?? 0), 0) / sum,
   };
 }
 
-/**
- * Assign each city to the nearest selected hub (ties go to the earlier hub in
- * HUBS order), then compute safety stock and cost proxies per hub.
- *
- * Safety stock = z x sigma_daily x sqrt(lead time)
- *   daily demand  = annual demand / WORKING_DAYS_PER_YEAR
- *   sigma_daily   = daily demand x CV
- * Transport proxy = sum(city demand x distance x rate)
- * Total proxy     = transport proxy + facility cost x selected hubs
- */
-export function runModel(params: Params, demand: Record<string, number>): ModelResult {
-  const active = HUBS.filter((h) => params.activeHubs.includes(h.id));
-  const z = Z_VALUES[params.serviceLevel];
-
-  const allocations: CityAllocation[] = [];
-  if (active.length > 0) {
-    for (const c of CITIES) {
-      let best = active[0]!;
-      let bestD = distance(c, best);
-      for (const h of active.slice(1)) {
-        const d = distance(c, h);
-        if (d < bestD) {
-          best = h;
-          bestD = d;
-        }
-      }
-      const q = Math.max(0, demand[c.id] ?? 0);
-      allocations.push({
-        city: c,
-        demand: q,
-        hub: best,
-        distanceKm: bestD,
-        transportCost: q * bestD * params.transportRate,
-      });
-    }
+/** Inverse standard normal CDF (Acklam's rational approximation, about 1e-9 accuracy). */
+export function zScore(serviceLevelPct: number): number {
+  const p = Math.min(0.9999, Math.max(0.5, serviceLevelPct / 100));
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239] as const;
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572] as const;
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783] as const;
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416] as const;
+  const high = 1 - 0.02425;
+  if (p <= high) {
+    const q = p - 0.5;
+    const r = q * q;
+    return (
+      ((((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q) /
+      (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1)
+    );
   }
+  const q = Math.sqrt(-2 * Math.log(1 - p));
+  return (
+    -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+    ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1)
+  );
+}
 
-  const hubs: HubResult[] = active.map((hub) => {
-    const cities = allocations.filter((a) => a.hub.id === hub.id);
-    const annualDemand = cities.reduce((s, a) => s + a.demand, 0);
-    const dailyDemand = annualDemand / WORKING_DAYS_PER_YEAR;
-    const dailySigma = dailyDemand * params.cv;
-    const safetyStock = z * dailySigma * Math.sqrt(params.leadTimeDays);
-    const weightedAvgDistance =
-      annualDemand > 0
-        ? cities.reduce((s, a) => s + a.demand * a.distanceKm, 0) / annualDemand
-        : 0;
-    const maxDistance = cities.reduce((m, a) => Math.max(m, a.distanceKm), 0);
-    const transportCost = cities.reduce((s, a) => s + a.transportCost, 0);
+/**
+ * Safety stock with demand and lead-time variability (textbook form):
+ *   SS = z × √(L × σd² + d² × σL²)
+ */
+export function safetyStock(z: number, d: number, sigmaD: number, L: number, sigmaL: number): number {
+  return z * Math.sqrt(L * sigmaD * sigmaD + d * d * sigmaL * sigmaL);
+}
+
+export interface NodeResult {
+  node: MarketNode;
+  demand: number;
+  distanceToSite: number;
+}
+
+export interface RegionResult {
+  region: Region;
+  nodes: NodeResult[];
+  annualDemand: number;
+  cog: Point;
+  site: Point;
+  siteLabel: string;
+  avgDistance: number;
+  dailyDemand: number;
+  dailySigma: number;
+  safetyStock: number;
+  reorderPoint: number;
+}
+
+export interface Leg {
+  from: string;
+  to: string;
+  km: number;
+  driveMin: number;
+  /** Elapsed minutes from depot departure on arrival at "to". */
+  arriveMin: number;
+}
+
+export interface RouteResult {
+  region: Region;
+  depot: Point;
+  depotLabel: string;
+  stops: MarketNode[];
+  legs: Leg[];
+  km: number;
+  driveMin: number;
+  serviceMin: number;
+  totalMin: number;
+}
+
+export function routeLegs(
+  depot: Point,
+  depotLabel: string,
+  stops: MarketNode[],
+  speedKmh: number,
+  serviceMinutes: number,
+): Leg[] {
+  if (stops.length === 0) return [];
+  const path: { label: string; p: Point; stop: boolean }[] = [
+    { label: depotLabel, p: depot, stop: false },
+    ...stops.map((s) => ({ label: s.label, p: s as Point, stop: true })),
+    { label: depotLabel, p: depot, stop: false },
+  ];
+  const legs: Leg[] = [];
+  let clock = 0;
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1]!;
+    const b = path[i]!;
+    const km = distance(a.p, b.p);
+    const driveMin = speedKmh > 0 ? (km / speedKmh) * 60 : 0;
+    clock += driveMin;
+    legs.push({ from: a.label, to: b.label, km, driveMin, arriveMin: clock });
+    if (b.stop) clock += serviceMinutes;
+  }
+  return legs;
+}
+
+export interface FleetItem {
+  key: "fuel" | "maintenance" | "tyres" | "lease" | "insurance" | "inspection";
+  label: string;
+  basis: string;
+  value: number;
+}
+
+export interface FleetResult {
+  vehicles: number;
+  monthlyKm: number;
+  items: FleetItem[];
+  variable: number;
+  fixed: number;
+  total: number;
+  costPerKm: number;
+}
+
+/**
+ * Monthly illustrative fleet cost:
+ *   monthly km  = Σ route km × runs per month
+ *   fuel        = monthly km × litres/100 km ÷ 100 × fuel price
+ *   maintenance = monthly km × rate;  tyres = monthly km × rate
+ *   lease, insurance = vehicles × monthly rate;  inspection = vehicles × annual rate ÷ 12
+ */
+export function fleetCost(cycleKm: number, vehicles: number, p: Params): FleetResult {
+  const monthlyKm = cycleKm * p.runsPerMonth;
+  const items: FleetItem[] = [
+    { key: "fuel", label: "Fuel", basis: "per km driven", value: (monthlyKm * p.fuelUse * p.fuelPrice) / 100 },
+    { key: "maintenance", label: "Maintenance", basis: "per km driven", value: monthlyKm * p.maintenance },
+    { key: "tyres", label: "Tyres", basis: "per km driven", value: monthlyKm * p.tyres },
+    { key: "lease", label: "Vehicle lease", basis: "per vehicle", value: vehicles * p.lease },
+    { key: "insurance", label: "Insurance", basis: "per vehicle", value: vehicles * p.insurance },
+    { key: "inspection", label: "Inspection", basis: "per vehicle", value: (vehicles * p.inspection) / 12 },
+  ];
+  const variable = items.slice(0, 3).reduce((s, i) => s + i.value, 0);
+  const fixed = items.slice(3).reduce((s, i) => s + i.value, 0);
+  const total = variable + fixed;
+  return { vehicles, monthlyKm, items, variable, fixed, total, costPerKm: monthlyKm > 0 ? total / monthlyKm : 0 };
+}
+
+export interface Kpis {
+  annualDemand: number;
+  warehouses: number;
+  safetyStock: number;
+  avgDistance: number;
+  cycleKm: number;
+  monthlyKm: number;
+  monthlyFleetCost: number;
+  costPerKm: number;
+}
+
+export interface StudioResult {
+  z: number;
+  regions: RegionResult[];
+  central: Point;
+  sites: { label: string; point: Point; regions: RegionId[] }[];
+  inventory: {
+    regionalSafetyStock: number;
+    pooledDaily: number;
+    pooledSigma: number;
+    pooledSafetyStock: number;
+    heldSafetyStock: number;
+  };
+  routes: RouteResult[];
+  unrouted: MarketNode[];
+  fleet: FleetResult;
+  kpi: Kpis;
+}
+
+export const CENTRAL_LABEL = "Central warehouse";
+
+export function siteLabelFor(region: Region) {
+  return `Warehouse ${region.code}`;
+}
+
+export function computeStudio(state: StudioState): StudioResult {
+  const { params: p, demand, weightMode } = state;
+  const z = zScore(p.serviceLevel);
+  const q = (id: string) => Math.max(0, demand[id] ?? 0);
+  const w = (id: string) => (weightMode === "equal" ? 1 : q(id));
+
+  const central =
+    centerOfGravity(NODES.map((n) => ({ x: n.x, y: n.y, w: w(n.id) }))) ?? { x: 0, y: 0 };
+  const consolidated = p.hubMode === "consolidated";
+
+  const regions: RegionResult[] = REGIONS.map((region) => {
+    const members = NODES.filter((n) => n.region === region.id);
+    const cog =
+      centerOfGravity(members.map((n) => ({ x: n.x, y: n.y, w: w(n.id) }))) ?? central;
+    const site = consolidated ? central : cog;
+    const nodes = members.map((node) => ({ node, demand: q(node.id), distanceToSite: distance(node, site) }));
+    const annualDemand = nodes.reduce((s, n) => s + n.demand, 0);
+    const avgDistance =
+      annualDemand > 0 ? nodes.reduce((s, n) => s + n.demand * n.distanceToSite, 0) / annualDemand : 0;
+    const dailyDemand = p.workingDays > 0 ? annualDemand / p.workingDays : 0;
+    const dailySigma = dailyDemand * p.cv;
+    const ss = safetyStock(z, dailyDemand, dailySigma, p.leadTimeDays, p.leadTimeSdDays);
     return {
-      hub,
-      cities,
+      region,
+      nodes,
       annualDemand,
+      cog,
+      site,
+      siteLabel: consolidated ? CENTRAL_LABEL : siteLabelFor(region),
+      avgDistance,
       dailyDemand,
       dailySigma,
-      safetyStock,
-      weightedAvgDistance,
-      maxDistance,
-      transportCost,
-      facilityCost: params.facilityCost,
+      safetyStock: ss,
+      reorderPoint: dailyDemand * p.leadTimeDays + ss,
     };
   });
 
-  const annualDemand = hubs.reduce((s, h) => s + h.annualDemand, 0);
-  const transportCost = hubs.reduce((s, h) => s + h.transportCost, 0);
-  const facilityCost = params.facilityCost * active.length;
+  const regionalSafetyStock = regions.reduce((s, r) => s + r.safetyStock, 0);
+  const pooledDaily = regions.reduce((s, r) => s + r.dailyDemand, 0);
+  const pooledSigma = Math.sqrt(regions.reduce((s, r) => s + r.dailySigma * r.dailySigma, 0));
+  const pooledSafetyStock = safetyStock(z, pooledDaily, pooledSigma, p.leadTimeDays, p.leadTimeSdDays);
+
+  const sites = consolidated
+    ? [{ label: CENTRAL_LABEL, point: central, regions: REGIONS.map((r) => r.id) }]
+    : regions.map((r) => ({ label: r.siteLabel, point: r.site, regions: [r.region.id] }));
+
+  const byId = new Map(NODES.map((n) => [n.id, n]));
+  const routed = new Set<string>();
+  const routes: RouteResult[] = regions.map((r) => {
+    const stops = (state.routes[r.region.id] ?? [])
+      .map((id) => byId.get(id))
+      .filter((n): n is MarketNode => n !== undefined);
+    stops.forEach((s) => routed.add(s.id));
+    const legs = routeLegs(r.site, r.siteLabel, stops, p.speedKmh, p.serviceMinutes);
+    const km = legs.reduce((s, l) => s + l.km, 0);
+    const driveMin = legs.reduce((s, l) => s + l.driveMin, 0);
+    const serviceMin = stops.length * p.serviceMinutes;
+    return { region: r.region, depot: r.site, depotLabel: r.siteLabel, stops, legs, km, driveMin, serviceMin, totalMin: driveMin + serviceMin };
+  });
+  const unrouted = NODES.filter((n) => !routed.has(n.id));
+
+  const cycleKm = routes.reduce((s, r) => s + r.km, 0);
+  const vehicles = routes.filter((r) => r.stops.length > 0).length;
+  const fleet = fleetCost(cycleKm, vehicles, p);
+
+  const annualDemand = regions.reduce((s, r) => s + r.annualDemand, 0);
+  const heldSafetyStock = consolidated ? pooledSafetyStock : regionalSafetyStock;
+
   return {
-    allocations,
-    hubs,
     z,
-    totals: {
+    regions,
+    central,
+    sites,
+    inventory: { regionalSafetyStock, pooledDaily, pooledSigma, pooledSafetyStock, heldSafetyStock },
+    routes,
+    unrouted,
+    fleet,
+    kpi: {
       annualDemand,
-      safetyStock: hubs.reduce((s, h) => s + h.safetyStock, 0),
-      weightedAvgDistance:
+      warehouses: sites.length,
+      safetyStock: heldSafetyStock,
+      avgDistance:
         annualDemand > 0
-          ? allocations.reduce((s, a) => s + a.demand * a.distanceKm, 0) / annualDemand
+          ? regions.reduce((s, r) => s + r.avgDistance * r.annualDemand, 0) / annualDemand
           : 0,
-      transportCost,
-      facilityCost,
-      totalCost: transportCost + facilityCost,
+      cycleKm,
+      monthlyKm: fleet.monthlyKm,
+      monthlyFleetCost: fleet.total,
+      costPerKm: fleet.costPerKm,
     },
   };
 }
 
+/** KPIs for every preset, keeping the current demand, routes, weighting and warehouse choices. */
+export function comparePresets(state: StudioState): { preset: Preset; kpi: Kpis }[] {
+  return PRESETS.map((preset) => ({
+    preset,
+    kpi: computeStudio({ ...state, params: { ...preset.params } }).kpi,
+  }));
+}
+
+/* ---------- Route editing (pure helpers) ---------- */
+
+export function moveStop(list: string[], index: number, delta: -1 | 1): string[] {
+  const j = index + delta;
+  if (index < 0 || index >= list.length || j < 0 || j >= list.length) return list;
+  const next = [...list];
+  const a = next[index]!;
+  next[index] = next[j]!;
+  next[j] = a;
+  return next;
+}
+
+/** Nearest-neighbour ordering from the depot: a simple construction heuristic, not an optimum. */
+export function nearestNeighbourOrder(depot: Point, ids: string[]): string[] {
+  const byId = new Map(NODES.map((n) => [n.id, n]));
+  const left = ids.filter((id) => byId.has(id));
+  const out: string[] = [];
+  let at: Point = depot;
+  while (left.length > 0) {
+    let best = 0;
+    let bestD = Infinity;
+    left.forEach((id, i) => {
+      const d = distance(at, byId.get(id)!);
+      if (d < bestD) {
+        bestD = d;
+        best = i;
+      }
+    });
+    const [id] = left.splice(best, 1);
+    if (id === undefined) break;
+    out.push(id);
+    at = byId.get(id)!;
+  }
+  return out;
+}
+
+/* ---------- Formatting ---------- */
+
 const intFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const oneDp = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const twoDp = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
 
 export const fmt = {
   int: (n: number) => intFmt.format(Math.round(n)),
   dp1: (n: number) => oneDp.format(n),
+  dp2: (n: number) => twoDp.format(n),
   money: (n: number) => `${intFmt.format(Math.round(n))} ${CURRENCY_LABEL}`,
+  money2: (n: number) => `${twoDp.format(n)} ${CURRENCY_LABEL}`,
+  duration: (min: number) => {
+    const m = Math.round(min);
+    const h = Math.floor(m / 60);
+    const r = m % 60;
+    return h > 0 ? `${h} h ${String(r).padStart(2, "0")} min` : `${r} min`;
+  },
 };

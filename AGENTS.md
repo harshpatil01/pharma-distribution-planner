@@ -31,8 +31,11 @@ use the editor.
 
 ## Project rules
 
-- All planner data, formulas and presets live in `src/lib/planner/model.ts` as pure functions; components only render results. Why: keeps every calculation transparent and in one auditable place.
+- Planner logic lives in `src/lib/planner/`: synthetic data and presets in `data.ts`, every calculation as pure functions in `model.ts`, qualitative copy in `content.ts`; components only render results. Why: keeps every calculation transparent, testable and in one auditable place.
+- One `StudioState` in `Planner.tsx` feeds every module through `computeStudio()`; presets replace `params` only, never demand, routes or warehouse choices. Why: modules and the scorecard must always agree.
+- The open studio module is the `?module=` search param, read with a hand-written `validateSearch`. Why: shareable views; the zod adapter does not support the project's zod 4.
+- Market labels are neutral codes (N1, W2...) on invented schematic coordinates. Why: no place names or positions from the coursework sources.
 - The demo uses only synthetic, invented data and a schematic hand-built SVG map with no map tiles or external APIs. Why: the portfolio must never reproduce coursework data or depend on outside services.
-- Distances are Euclidean on the simplified `project()` coordinates and must be labelled straight-line estimates. Why: avoids implying road routing accuracy.
+- Distances are Euclidean on the schematic coordinates and must be labelled straight-line estimates. Why: avoids implying road routing accuracy.
 - Hub colours use the `--hub-1..4` tokens via the literal class map in `src/components/planner/tones.ts`. Why: Tailwind only generates classes it can see literally.
 - Every monetary value uses the `c.u.` (illustrative currency units) label. Why: no figure should read as a real currency amount.
