@@ -8,18 +8,17 @@ import type { ModuleId } from "./studio-types";
 export function Planner({ module, onModuleChange }: { module: ModuleId; onModuleChange: (m: ModuleId) => void }) {
   const [state, setState] = useState<StudioState>(initialState);
   const result = useMemo(() => computeStudio(state), [state]);
+  const openModule = (m: ModuleId) => {
+    onModuleChange(m);
+    document.getElementById("studio-tabs")?.scrollIntoView({ block: "start" });
+  };
   return (
     <div className="min-h-screen bg-background">
       <NoticeBar />
-      <Intro />
+      <Intro result={result} onOpenModule={openModule} />
       <main>
         <Studio module={module} onModuleChange={onModuleChange} state={state} setState={setState} result={result} />
-        <ContextSection
-          onOpenModule={(m) => {
-            onModuleChange(m);
-            document.getElementById("studio-tabs")?.scrollIntoView({ block: "start" });
-          }}
-        />
+        <ContextSection onOpenModule={openModule} />
         <Method state={state} result={result} />
         <Limitations />
       </main>

@@ -39,3 +39,4 @@ use the editor.
 - Distances are Euclidean on the schematic coordinates and must be labelled straight-line estimates. Why: avoids implying road routing accuracy.
 - Hub colours use the `--hub-1..4` tokens via the literal class map in `src/components/planner/tones.ts`. Why: Tailwind only generates classes it can see literally.
 - Every monetary value uses the `c.u.` (illustrative currency units) label. Why: no figure should read as a real currency amount.
+- Decorative or illustrative motion (e.g. the header route pulse in `ModelPulse.tsx`) is drawn only from `computeStudio()` output, is labelled illustrative/synthetic, offers a pause control and is off under `prefers-reduced-motion`. Why: motion must never imply a live business feed and must stay accessible.

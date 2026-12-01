@@ -1,4 +1,8 @@
+import type { ReactNode } from "react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { FRAMEWORK } from "@/lib/planner/content";
+import type { StudioResult } from "@/lib/planner/model";
+import { ModelPulse } from "./ModelPulse";
 import { isModuleId, type ModuleId } from "./studio-types";
 
 export function NoticeBar() {
@@ -16,65 +20,116 @@ export function NoticeBar() {
   );
 }
 
-const GLANCE = [
+const OVERVIEW: { title: string; body: ReactNode }[] = [
   {
-    title: "What it is",
-    body: "An independent 2026 learning prototype informed by SRH Hamburg supply-chain coursework, rebuilt as seven linked interactive modules.",
+    title: "Planning question",
+    body: (
+      <>
+        How can a regional distributor assign market demand to warehouses while balancing
+        distance, illustrative cost, lead time and safety stock?{" "}
+        <span className="text-xs">(My summary, not a quotation.)</span>
+      </>
+    ),
   },
   {
-    title: "What you can explore",
-    body: "Zoning and centre-of-gravity sites, safety stock, stop sequences, fleet cost categories, warehouse process options, a mock order flow and a live scorecard.",
+    title: "Skills demonstrated",
+    body: (
+      <ul className="list-disc space-y-1 pl-4 marker:text-primary">
+        <li>Spreadsheet-style modelling with explicit assumptions</li>
+        <li>Supply-chain network reasoning: zoning, safety stock, routes, fleet cost</li>
+        <li>Scenario analysis with linked presets and a scorecard</li>
+      </ul>
+    ),
   },
   {
-    title: "Skills shown",
-    body: "Spreadsheet-style modelling, supply-chain network reasoning, scenario analysis and clear, testable formulas with stated assumptions.",
+    title: "How it was made",
+    body: "An independent 2026 learning rebuild informed by SRH Hamburg coursework (May–June 2024), made with Lovable and AI assistance. Not employment or professional planning experience.",
   },
   {
-    title: "Boundaries",
-    body: "Synthetic inputs, schematic geography and textbook heuristics. Not an optimiser, not a recreation of the original workbooks and not professional experience.",
+    title: "Data and boundaries",
+    body: "Every input and result is synthetic, the map is schematic and distances are straight-line estimates. Textbook heuristics, not an optimiser or a recreation of the original workbooks.",
   },
 ];
 
-export function Intro() {
+const JUMPS: { id: ModuleId; label: string }[] = [
+  { id: "network", label: "Network & zoning" },
+  { id: "inventory", label: "Inventory" },
+  { id: "distribution", label: "Distribution" },
+  { id: "kpi", label: "KPI & scenarios" },
+];
+
+const secondaryBtn =
+  "inline-flex items-center rounded-md border border-input bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden";
+
+export function Intro({ result, onOpenModule }: { result: StudioResult; onOpenModule: (m: ModuleId) => void }) {
   return (
     <header className="border-b border-border">
-      <div className="mx-auto max-w-7xl px-4 pt-12 pb-10 sm:px-6 lg:pt-16">
-        <p className="text-sm text-muted-foreground">
-          Informed by university coursework, SRH Hamburg · May–June 2024 ·{" "}
-          <span className="text-foreground">Independent interactive rebuild, 2026</span>
-        </p>
-        <h1 className="mt-3 max-w-3xl text-4xl leading-tight font-medium text-foreground sm:text-5xl">
-          Poland Regional Distribution Planner
-        </h1>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Descriptive title for this rebuild; not confirmed as the original formal coursework title.
-        </p>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          A supply-chain planning studio on synthetic data: see how zoning, inventory, routes,
-          fleet costs, warehouse processes and order flow connect, and how each assumption moves
-          the numbers.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <a href="#studio" className="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden">
-            Open the planning studio
-          </a>
-          <a href="#context" className="inline-flex items-center rounded-md border border-input bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden">
-            Coursework context
-          </a>
-          <a href="#method" className="inline-flex items-center rounded-md border border-input bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden">
-            Formulas and limitations
-          </a>
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-8 pb-10 sm:px-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-x-12 lg:gap-y-6 lg:pt-10">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-center">
+          <p className="text-sm text-muted-foreground">
+            Informed by university coursework, SRH Hamburg · May–June 2024 ·{" "}
+            <span className="text-foreground">Independent interactive rebuild, 2026</span>
+          </p>
+          <h1 className="mt-3 max-w-3xl text-4xl leading-tight font-medium text-foreground sm:text-5xl">
+            Poland Regional Distribution Planner
+          </h1>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Descriptive title for this rebuild; not confirmed as the original formal coursework title.
+          </p>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed sm:text-lg text-muted-foreground">
+            A supply-chain planning studio on synthetic data: see how zoning, inventory, routes,
+            fleet costs, warehouse processes and order flow connect, and how each assumption moves
+            the numbers.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href="#studio" className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden">
+              Open the planning studio <ArrowDown aria-hidden="true" className="size-4" />
+            </a>
+            <a href="#context" className={secondaryBtn}>
+              Coursework context
+            </a>
+            <a href="#method" className={secondaryBtn}>
+              Formulas and limitations
+            </a>
+          </div>
         </div>
 
-        <h2 className="sr-only">At a glance</h2>
-        <dl className="mt-12 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-          {GLANCE.map((g) => (
-            <div key={g.title} className="border-t-2 border-primary pt-3">
-              <dt className="text-sm font-semibold text-foreground">{g.title}</dt>
-              <dd className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{g.body}</dd>
+        <section
+          aria-labelledby="overview-heading"
+          className="min-w-0 rounded-lg border border-t-3 border-border border-t-primary bg-card p-5 sm:p-6 lg:col-span-2 lg:row-start-2"
+        >
+          <div className="flex flex-col gap-1 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-3">
+            <h2 id="overview-heading" className="text-2xl font-medium">30-second overview</h2>
+            <span className="text-xs text-muted-foreground">Full context further down the page</span>
+          </div>
+          <dl className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+            {OVERVIEW.map((o) => (
+              <div key={o.title} className="min-w-0">
+                <dt className="text-sm font-semibold text-foreground">{o.title}</dt>
+                <dd className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{o.body}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-6 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:flex-wrap sm:items-center">
+            <p className="text-sm font-medium text-foreground">Jump into the studio:</p>
+            <div className="flex flex-wrap gap-2">
+              {JUMPS.map((j) => (
+                <button
+                  key={j.id}
+                  type="button"
+                  onClick={() => onOpenModule(j.id)}
+                  className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-primary/60 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+                >
+                  {j.label} <ArrowRight aria-hidden="true" className="size-3.5 text-primary" />
+                </button>
+              ))}
             </div>
-          ))}
-        </dl>
+          </div>
+        </section>
+
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+          <ModelPulse result={result} />
+        </div>
       </div>
     </header>
   );

@@ -43,6 +43,11 @@ An interactive supply-chain planning studio on synthetic data. Seven linked modu
 
 **Project question (my own summary, not a quotation):** How can a regional distributor assign market demand to regional warehouses while balancing delivery distance, illustrative operating cost, lead time and safety stock?
 
+## Page header: quick overview and animation
+
+- **30-second overview.** A compact card near the top summarises the planning question (marked as a summary, not a quotation), the skills the prototype demonstrates, how it was made (an independent 2026 rebuild informed by SRH Hamburg coursework, made with Lovable and AI assistance) and that every input and result is synthetic. Buttons jump straight into the Network & zoning, Inventory, Distribution and KPI & scenarios modules. The full coursework context, formulas and limitations stay further down the page.
+- **Illustrative route animation.** A small schematic beside the title loops one pulse along each region's current stop sequence. The paths and the caption's route count, stop count and straight-line km come from the same synthetic state as the studio, so editing a route redraws them. It is labelled as illustrative and calculated from synthetic data, not a real-time feed, vehicle tracking or business activity. It has a pause button and does not move for visitors whose device asks for reduced motion.
+
 ## Modules and how the interactions work
 
 All modules read from one shared state, so a change anywhere updates every other module and the scorecard. The open module is kept in the URL (`?module=inventory`), so a view can be shared.
@@ -109,7 +114,8 @@ src/
     OrderFlowModule.tsx     6. IT & order flow
     KpiModule.tsx           7. KPI & scenarios
     SchematicMap.tsx        Schematic SVG map
-    Intro.tsx               Notice bar, header, coursework context
+    ModelPulse.tsx          Illustrative looping route animation in the header
+    Intro.tsx               Notice bar, header, 30-second overview, coursework context
     Method.tsx              Formulas, limitations, about
   routes/index.tsx          Single page route (?module= search param)
   test/planner-model.test.ts
