@@ -1,15 +1,19 @@
 import { MapPinned } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { fmt } from "@/lib/planner/model";
-import type { HubMode, WeightMode } from "@/lib/planner/data";
+import { downloadCsv } from "@/lib/download";
+import { hubAssignmentCsv } from "@/lib/planner/export";
+import { fmt, siteAssignments } from "@/lib/planner/model";
+import { REGIONS, type HubMode, type WeightMode } from "@/lib/planner/data";
 import { NumberField } from "./NumberField";
 import { SchematicMap } from "./SchematicMap";
 import { tone } from "./tones";
-import { Formula, ModuleHeader, Note, Panel, Segmented } from "./ui";
+import { DownloadButton, Formula, ModuleHeader, Note, Panel, Segmented, TableWrap, td, tdR, th, thR } from "./ui";
 import type { ModuleProps } from "./studio-types";
 
 export function NetworkModule({ state, result, actions }: ModuleProps) {
   const consolidated = state.params.hubMode === "consolidated";
+  const sites = siteAssignments(result);
+  const regionOf = new Map(REGIONS.map((r) => [r.id, r]));
   return (
     <div className="space-y-6">
       <ModuleHeader
@@ -17,9 +21,8 @@ export function NetworkModule({ state, result, actions }: ModuleProps) {
         title="Network & zoning"
         tryThis="Raise one market's demand and watch its region's warehouse site move towards it, then switch to a single central warehouse."
       >
-        Sixteen invented markets are split into four synthetic planning regions. Each region's
-        warehouse site sits at its demand-weighted centre of gravity. This is an educational
-        location heuristic, not a facility-location optimiser.
+        Sixteen markets are split into four planning regions. Each region's warehouse site sits at
+        its demand-weighted centre of gravity, a simple location heuristic.
       </ModuleHeader>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
@@ -88,8 +91,53 @@ w  = ${state.weightMode === "demand" ? "synthetic annual demand" : "1 for every 
       </div>
 
       <Panel
-        title="Synthetic annual demand by market"
-        aside={<Note>Units per year, invented round numbers. Edits feed every other module.</Note>}
+        title="Warehouse assignments"
+        aside={
+          <DownloadButton
+            what="warehouse assignments, one row per market"
+            onClick={() => downloadCsv(hubAssignmentCsv(result), "synthetic-warehouse-assignments.csv")}
+          />
+        }
+      >
+        <TableWrap label="Warehouse assignments">
+          <table className="w-full text-sm">
+            <caption className="sr-only">Markets served by each warehouse site and the load on it</caption>
+            <thead className="border-b border-border bg-muted/50">
+              <tr>
+                <th scope="col" className={th}>Warehouse</th>
+                <th scope="col" className={th}>Markets served</th>
+                <th scope="col" className={thR}>Annual load (units)</th>
+                <th scope="col" className={thR}>Share of demand</th>
+                <th scope="col" className={thR}>Avg distance (km)</th>
+              </tr>
+            </thead>
+            <tbody aria-live="polite">
+              {sites.map((s) => {
+                const r = s.regions.length === 1 ? regionOf.get(s.regions[0]!) : undefined;
+                return (
+                  <tr key={s.label} className="border-b border-border last:border-0">
+                    <th scope="row" className={cn(td, "text-left font-medium")}>
+                      <span className="inline-flex items-center gap-2">
+                        <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-full", r ? tone(r).bg : "bg-foreground")} />
+                        {s.label}
+                      </span>
+                    </th>
+                    <td className={cn(td, "text-muted-foreground")}>{s.markets.join(", ")}</td>
+                    <td className={tdR}>{fmt.int(s.demand)}</td>
+                    <td className={tdR}>{fmt.dp1(s.share * 100)}%</td>
+                    <td className={tdR}>{fmt.int(s.avgDistance)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </TableWrap>
+        <Note className="mt-2">Distances are demand-weighted straight-line estimates. The download lists every market with its assigned warehouse.</Note>
+      </Panel>
+
+      <Panel
+        title="Annual demand by market"
+        aside={<Note>Units per year. Edits feed every other module.</Note>}
       >
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {result.regions.map((r) => (

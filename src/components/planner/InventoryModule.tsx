@@ -22,13 +22,12 @@ export function InventoryModule({ state, result, actions }: ModuleProps) {
         title="Inventory"
         tryThis="Move lead-time variability from 0.5 to 2 days and compare the change with raising the service level from 95% to 99%."
       >
-        A live safety-stock calculator per region. The model is an independently chosen textbook
-        formula covering demand and lead-time variability; it is not a reproduction of the source
-        workbook calculation. Every input and result is synthetic.
+        A live safety-stock calculator per region, using a textbook formula that covers both demand
+        and lead-time variability.
       </ModuleHeader>
 
       <div className="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
-        <Panel title="Assumptions (synthetic)">
+        <Panel title="Assumptions">
           <div className="space-y-5">
             <div>
               <NumberField
@@ -126,7 +125,7 @@ ROP = d × L + SS`}</Formula>
           </TableWrap>
           <Note>
             Highlighted row = stock held under the current network set-up ({consolidated ? "one central warehouse" : "four regional warehouses"}).
-            Pooling assumes independent regional demand: σ pooled = √(Σ σd²). Units are synthetic.
+            Pooling assumes independent regional demand: σ pooled = √(Σ σd²).
           </Note>
 
           <Panel title="Safety stock, relative size">

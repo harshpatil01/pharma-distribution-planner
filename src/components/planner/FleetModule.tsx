@@ -39,12 +39,11 @@ export function FleetModule({ state, result, actions }: ModuleProps) {
         tryThis="Raise the fuel price, then cut route runs from 20 to 12 a month, and see which cost categories move."
       >
         An editable monthly cost breakdown for the route fleet, in illustrative currency units
-        (c.u.). Distance comes from the Distribution routes. All rates are invented for this
-        rebuild; the model does not recreate the original cost calculation.
+        (c.u.). Distance comes from the Distribution routes.
       </ModuleHeader>
 
       <div className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
-        <Panel title="Cost assumptions (synthetic)">
+        <Panel title="Cost assumptions">
           <div className="space-y-4">
             <NumberField
               label="Route runs per month"

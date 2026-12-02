@@ -36,8 +36,8 @@ export function DistributionModule({ state, result, actions }: ModuleProps) {
         tryThis="Move the last stop to the top, see the straight-line distance change, then apply the nearest-neighbour order."
       >
         A route-sequence explorer for each region. Every route leaves its warehouse, visits the
-        stops in order and returns. Segment distances are straight-line on the schematic layout
-        and elapsed time is illustrative: no road routing, traffic or actual travel times.
+        stops in order and returns. Segment distances are straight-line estimates on the schematic
+        layout.
       </ModuleHeader>
 
       <Segmented<RegionId>
@@ -153,7 +153,7 @@ export function DistributionModule({ state, result, actions }: ModuleProps) {
             ) : null}
           </Panel>
 
-          <Panel title="Route assumptions (synthetic)">
+          <Panel title="Route assumptions">
             <div className="grid gap-4 sm:grid-cols-2">
               <NumberField label="Average speed" value={state.params.speedKmh} min={10} max={120} step={5} suffix="km/h" onChange={(speedKmh) => actions.setParams({ speedKmh })} />
               <NumberField label="Service time per stop" value={state.params.serviceMinutes} min={0} max={120} step={5} suffix="min" onChange={(serviceMinutes) => actions.setParams({ serviceMinutes })} />

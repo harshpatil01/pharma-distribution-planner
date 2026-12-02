@@ -13,16 +13,25 @@ function Block({ n, title, children }: { n: number; title: string; children: Rea
   );
 }
 
+const LIMITATIONS = [
+  "All markets, demand, positions, costs, lead times and parameters are synthetic. Coursework themes are summarised at topic level only; no workbook, value, route sequence, formula, place name or result is reproduced.",
+  "Geography is schematic. Distances are straight-line estimates, not road distances; elapsed times are illustrations, not travel-time estimates.",
+  "Centre of gravity and nearest-neighbour ordering are educational heuristics. Nothing here is a facility-location or vehicle-routing optimiser.",
+  "Fleet cost is a simplified monthly proxy with invented rates. It does not recreate the original route plans, cost calculation or any real fleet budget.",
+  "Warehouse and order-flow modules are qualitative and conceptual. They make no claim about any real facility design, WMS, ERP or deployed workflow.",
+  "This is a learning prototype, not a recommendation, a deployed tool or a representation of any real company. It shows no business impact and is not professional planning experience.",
+  "The original brief, final presentation, formal title, company and conclusions of the coursework were not located, so none of them is claimed here.",
+];
+
 export function Method({ state, result }: { state: StudioState; result: StudioResult }) {
   const p = state.params;
   return (
     <section id="method" aria-labelledby="method-heading" className="scroll-mt-16 border-t border-border">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <h2 id="method-heading" className="text-3xl font-medium">Formulas and assumptions</h2>
+        <h2 id="method-heading" className="text-3xl font-medium">Formulas and limitations</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
           Every number in the studio comes from the formulas below, run in your browser on synthetic
-          inputs. They are independently chosen textbook models, not reproductions of any
-          coursework workbook calculation.
+          inputs. They are textbook models chosen for this rebuild.
         </p>
 
         <div className="mt-10 grid gap-x-12 gap-y-10 lg:grid-cols-2">
@@ -62,6 +71,13 @@ inspection  = vehicles × annual rate ÷ 12`}</Formula>
               assumptions only (service level, network structure, run frequency, fuel price); demand,
               routes and warehouse choices stay as you set them.
             </p>
+            <Formula>{`avg delivery time = Σ(demand × arrival minutes) ÷ Σ demand
+difference        = Scenario B − Scenario A  (and % of A)
+site load share   = site annual demand ÷ total demand`}</Formula>
+            <p>
+              Scenario A and B are full saved copies of the studio. The key takeaway names the site
+              with the largest load and the fleet cost line with the largest share.
+            </p>
           </Block>
           <Block n={6} title="Warehouse and order flow">
             <p>
@@ -83,70 +99,44 @@ inspection  = vehicles × annual rate ÷ 12`}</Formula>
             <li>Driver wages, tolls, depreciation and overheads are not included in fleet cost.</li>
           </ul>
         </div>
+
+        <div className="mt-12">
+          <h3 className="text-lg font-medium">Limitations</h3>
+          <ul className="mt-4 grid gap-x-10 gap-y-4 md:grid-cols-2">
+            {LIMITATIONS.map((t) => (
+              <li key={t} className="border-l-2 border-primary pl-4 text-sm leading-relaxed text-foreground">{t}</li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );
 }
 
-export function Limitations() {
-  const items = [
-    "All markets, demand, positions, costs, lead times and parameters are synthetic. No coursework workbook, value, route sequence, formula, place name or result is used or reproduced.",
-    "Geography is schematic. Distances are straight-line estimates, not road distances; elapsed times are illustrations, not travel-time estimates.",
-    "Centre of gravity and nearest-neighbour ordering are educational heuristics. Nothing here is a facility-location or vehicle-routing optimiser.",
-    "Fleet cost is a simplified monthly proxy with invented rates. It does not recreate the original cost calculation or any real fleet budget.",
-    "Warehouse and order-flow modules are qualitative and conceptual. They make no claim about any real facility design, WMS, ERP or deployed workflow.",
-    "It is a learning prototype, not a recommendation, a deployed tool, a compliance tool or a representation of any real company.",
-  ];
-  return (
-    <section aria-labelledby="limits-heading" className="border-t border-border bg-muted/40">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <h2 id="limits-heading" className="text-3xl font-medium">Limitations</h2>
-        <ul className="mt-6 grid gap-x-10 gap-y-4 md:grid-cols-2">
-          {items.map((t) => (
-            <li key={t} className="border-l-2 border-primary pl-4 text-sm leading-relaxed text-foreground">{t}</li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
+const LINKS = [
+  { label: "LinkedIn", href: "https://linkedin.com/in/harshpatil05" },
+  { label: "GitHub", href: "https://github.com/harshpatil01" },
+];
 
-export function About() {
+export function Footer() {
   return (
-    <footer aria-labelledby="about-heading" className="border-t border-border">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2">
-        <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
-          <h2 id="about-heading" className="text-3xl font-medium text-foreground">About this project</h2>
-          <p>
-            The original was university coursework at SRH Hamburg in May–June 2024, completed in a
-            coursework context. The course project framework spanned company and strategy context,
-            zoning, regional warehouse definition, inventory planning, distribution planning,
-            warehousing and packaging, IT and ordering systems, KPIs, and a summary with literature.
-            The project workbooks reviewed covered four regional demand and inventory schedules,
-            delivery sequences with lead-time calculations, fleet operating-cost categories and
-            safety-stock calculations.
-          </p>
-          <p>
-            This page is an independent 2026 rebuild by Harsh Patil: a simplified learning prototype
-            made with Lovable and AI assistance and informed by those themes. It does not recreate
-            the original route plans, workbook calculations or cost figures. It is not employment or
-            professional supply-chain planning experience, and it makes no claim of business impact.
-          </p>
-        </div>
-        <div className="space-y-4 text-sm leading-relaxed text-muted-foreground lg:pt-14">
-          <p>
-            No workbook, case, slide, value, route sequence, formula, result, place name or company
-            name from the course is included. The formal brief, final presentation, original title,
-            exact company and final conclusions were not located, so nothing here claims them.
-            "Poland Regional Distribution Planner" is a descriptive title for this rebuild and is not
-            confirmed as the original formal title.
-          </p>
-          <p>
-            Code for this rebuild is released under the MIT License, © 2026 Harsh Patil. The licence
-            covers this independent rebuild only, not any course content.
-          </p>
-        </div>
-      </div>
+    <footer className="border-t border-border">
+      <p className="mx-auto max-w-7xl px-4 py-6 text-sm text-muted-foreground sm:px-6">
+        Built by <span className="font-medium text-foreground">Harsh Patil</span>
+        {LINKS.map((l) => (
+          <span key={l.href}>
+            {" · "}
+            <a
+              href={l.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-primary underline underline-offset-4 hover:no-underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+            >
+              {l.label}
+            </a>
+          </span>
+        ))}
+      </p>
     </footer>
   );
 }

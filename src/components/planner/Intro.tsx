@@ -7,14 +7,10 @@ import { isModuleId, type ModuleId } from "./studio-types";
 
 export function NoticeBar() {
   return (
-    <div role="note" aria-label="Synthetic data notice" className="sticky top-0 z-30 border-b border-notice bg-notice text-notice-foreground">
+    <div role="note" aria-label="Project notice" className="sticky top-0 z-30 border-b border-notice bg-notice text-notice-foreground">
       <p className="mx-auto max-w-7xl px-4 py-2 text-xs leading-relaxed sm:px-6 sm:text-sm">
-        <strong className="font-semibold">Learning prototype.</strong> All quantities, demand,
-        costs, locations, lead times and results are synthetic. Geography is schematic.
-        <span className="hidden sm:inline">
-          {" "}
-          Not a real recommendation, connected system, deployment or company representation.
-        </span>
+        <strong className="font-semibold">Learning prototype</strong> · synthetic data · independent
+        2026 rebuild of SRH Hamburg coursework (May–Jun 2024) · built with Lovable and AI assistance
       </p>
     </div>
   );
@@ -26,8 +22,7 @@ const OVERVIEW: { title: string; body: ReactNode }[] = [
     body: (
       <>
         How can a regional distributor assign market demand to warehouses while balancing
-        distance, illustrative cost, lead time and safety stock?{" "}
-        <span className="text-xs">(My summary, not a quotation.)</span>
+        distance, cost, lead time and safety stock?
       </>
     ),
   },
@@ -42,12 +37,12 @@ const OVERVIEW: { title: string; body: ReactNode }[] = [
     ),
   },
   {
-    title: "How it was made",
-    body: "An independent 2026 learning rebuild informed by SRH Hamburg coursework (May–June 2024), made with Lovable and AI assistance. Not employment or professional planning experience.",
+    title: "Try it in a minute",
+    body: "Save the current settings as Scenario A, apply a preset, save Scenario B and compare them side by side. Every table can be downloaded as CSV.",
   },
   {
-    title: "Data and boundaries",
-    body: "Every input and result is synthetic, the map is schematic and distances are straight-line estimates. Textbook heuristics, not an optimiser or a recreation of the original workbooks.",
+    title: "Method",
+    body: "Centre-of-gravity siting, textbook safety stock, straight-line route sequences and a monthly fleet-cost model, all shown in Formulas and limitations.",
   },
 ];
 
@@ -66,16 +61,10 @@ export function Intro({ result, onOpenModule }: { result: StudioResult; onOpenMo
     <header className="border-b border-border">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-8 pb-10 sm:px-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-x-12 lg:gap-y-6 lg:pt-10">
         <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-center">
-          <p className="text-sm text-muted-foreground">
-            Informed by university coursework, SRH Hamburg · May–June 2024 ·{" "}
-            <span className="text-foreground">Independent interactive rebuild, 2026</span>
-          </p>
+          <p className="text-sm text-muted-foreground">Interactive supply-chain planning studio</p>
           <h1 className="mt-3 max-w-3xl text-4xl leading-tight font-medium text-foreground sm:text-5xl">
             Poland Regional Distribution Planner
           </h1>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Descriptive title for this rebuild; not confirmed as the original formal coursework title.
-          </p>
           <p className="mt-4 max-w-2xl text-base leading-relaxed sm:text-lg text-muted-foreground">
             A supply-chain planning studio on synthetic data: see how zoning, inventory, routes,
             fleet costs, warehouse processes and order flow connect, and how each assumption moves
@@ -142,14 +131,6 @@ const WORKBOOK_THEMES = [
   "Safety-stock calculations",
 ];
 
-const NOT_LOCATED = [
-  "The formal assignment brief",
-  "The final student presentation",
-  "The original project title",
-  "The exact company used in the course",
-  "The exact final conclusions",
-];
-
 export function ContextSection({ onOpenModule }: { onOpenModule: (m: ModuleId) => void }) {
   return (
     <section id="context" aria-labelledby="context-heading" className="scroll-mt-16 border-t border-border">
@@ -160,33 +141,25 @@ export function ContextSection({ onOpenModule }: { onOpenModule: (m: ModuleId) =
           <div>
             <h3 className="text-xl font-medium">The fictional scenario</h3>
             <p className="mt-3 leading-relaxed text-muted-foreground">
-              Kestrel Regional Distribution is an invented company used only for this demo. It
-              serves sixteen synthetic markets, labelled by region code, across four planning
-              regions on a schematic outline of Poland. Every demand figure, position, rate and
-              lead time is made up for this rebuild; none comes from the coursework or any real
-              company.
+              Kestrel Regional Distribution is an invented company. It serves sixteen markets,
+              labelled by region code, across four planning regions on a schematic outline of
+              Poland.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-card p-6">
-            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Project question, my summary</p>
+            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Planning question</p>
             <p className="mt-3 font-serif text-2xl leading-snug text-foreground">
               How can a regional distributor assign market demand to regional warehouses while
-              balancing delivery distance, illustrative operating cost, lead time and safety stock?
-            </p>
-            <p className="mt-4 text-sm text-muted-foreground">
-              My own summary of the course theme, not a quotation from any assignment or course
-              material.
+              balancing delivery distance, operating cost, lead time and safety stock?
             </p>
           </div>
         </div>
 
         <h3 className="mt-12 text-xl font-medium">Course framework and where it appears here</h3>
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-          The course project framework in the lecture slides spans the themes below. They describe
-          the course framework and source themes, not a claim that every component was part of the
-          final submission.
+          Themes from the course project framework, and where each one appears in this prototype.
         </p>
-        <div className="mt-4 overflow-x-auto rounded-md border border-border" role="region" aria-label="Course framework mapping" tabIndex={0}>
+        <div className="relative mt-4 overflow-x-auto rounded-md border border-border" role="region" aria-label="Course framework mapping" tabIndex={0}>
           <table className="w-full text-sm">
             <caption className="sr-only">Course framework themes mapped to modules in this prototype</caption>
             <thead className="border-b border-border bg-muted/50">
@@ -220,27 +193,20 @@ export function ContextSection({ onOpenModule }: { onOpenModule: (m: ModuleId) =
           </table>
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
           <div className="rounded-lg border border-border bg-card p-5">
             <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Project workbook themes</p>
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm marker:text-primary">
               {WORKBOOK_THEMES.map((t) => <li key={t}>{t}</li>)}
             </ul>
-            <p className="mt-3 text-xs text-muted-foreground">Summarised at theme level only. No workbook, value, route sequence, formula or result is reproduced.</p>
           </div>
           <div className="rounded-lg border border-primary/40 bg-primary/5 p-5">
             <p className="text-xs font-semibold tracking-wider text-primary uppercase">This 2026 rebuild</p>
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm marker:text-primary">
-              <li>Independent, simplified learning prototype</li>
+              <li>Simplified, interactive learning prototype</li>
               <li>Textbook heuristics chosen for this rebuild</li>
               <li>Invented markets, values, rates and routes</li>
-              <li>Does not recreate the original route plans or cost calculations</li>
-            </ul>
-          </div>
-          <div className="rounded-lg border border-border bg-card p-5">
-            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Not located, so not claimed</p>
-            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm marker:text-primary">
-              {NOT_LOCATED.map((t) => <li key={t}>{t}</li>)}
+              <li>Scenario comparison and CSV export</li>
             </ul>
           </div>
         </div>

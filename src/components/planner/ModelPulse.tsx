@@ -95,8 +95,7 @@ export function ModelPulse({ result }: { result: StudioResult }) {
           straight-line km per run. Edit a route in the studio and the paths redraw.
         </span>
         <span className="block">
-          Calculated from synthetic data only. Not a real-time feed, vehicle tracking or business
-          activity.
+          Illustrative only, not a live feed.
           <span className="hidden motion-reduce:inline"> Motion is off because your device asks for reduced motion.</span>
         </span>
       </figcaption>

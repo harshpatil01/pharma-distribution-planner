@@ -15,12 +15,10 @@ export function WarehouseModule({ state, actions }: ModuleProps) {
       <ModuleHeader
         icon={Warehouse}
         title="Warehouse & packaging"
-        tag="Conceptual"
         tryThis="Open Picking and switch to zone picking, then see the choice carried into the IT & order flow mock-up."
       >
         A process-flow explorer from receiving to dispatch. Each stage offers common textbook
-        options with their trade-offs. It is qualitative: no throughput figures and no claims
-        about any actual facility design.
+        options with their trade-offs; it is qualitative, with no throughput figures.
       </ModuleHeader>
 
       <nav aria-label="Warehouse process stages">

@@ -345,6 +345,138 @@ export function comparePresets(state: StudioState): { preset: Preset; kpi: Kpis 
   }));
 }
 
+/* ---------- Warehouse assignments, saved scenarios and key takeaway ---------- */
+
+export interface SiteAssignment {
+  label: string;
+  regions: RegionId[];
+  /** Market codes served by this site. */
+  markets: string[];
+  /** Annual demand assigned to the site (units). */
+  demand: number;
+  /** Share of total annual demand, 0 to 1. */
+  share: number;
+  /** Demand-weighted straight-line distance from its markets to the site (km). */
+  avgDistance: number;
+}
+
+/** Which markets each warehouse site serves, and the load that puts on it. */
+export function siteAssignments(result: StudioResult): SiteAssignment[] {
+  const total = result.kpi.annualDemand;
+  return result.sites.map((site) => {
+    const nodes = result.regions.filter((r) => site.regions.includes(r.region.id)).flatMap((r) => r.nodes);
+    const demand = nodes.reduce((s, n) => s + n.demand, 0);
+    return {
+      label: site.label,
+      regions: site.regions,
+      markets: nodes.map((n) => n.node.id),
+      demand,
+      share: total > 0 ? demand / total : 0,
+      avgDistance: demand > 0 ? nodes.reduce((s, n) => s + n.demand * n.distanceToSite, 0) / demand : 0,
+    };
+  });
+}
+
+/**
+ * Average delivery time to a market: demand-weighted elapsed minutes from warehouse
+ * departure to arrival at each routed market (straight-line drive + earlier service time).
+ */
+export function avgDeliveryMinutes(result: StudioResult, demand: Record<string, number>): number {
+  let weight = 0;
+  let sum = 0;
+  for (const route of result.routes) {
+    route.stops.forEach((stop, i) => {
+      const leg = route.legs[i];
+      if (!leg) return;
+      const q = Math.max(0, demand[stop.id] ?? 0);
+      weight += q;
+      sum += q * leg.arriveMin;
+    });
+  }
+  return weight > 0 ? sum / weight : 0;
+}
+
+export interface ScenarioMetrics {
+  annualDemand: number;
+  monthlyFleetCost: number;
+  avgDeliveryMin: number;
+  leadTimeDays: number;
+  safetyStock: number;
+  cycleKm: number;
+  monthlyKm: number;
+  sites: SiteAssignment[];
+}
+
+/** The figures a saved scenario is compared on. */
+export function scenarioMetrics(state: StudioState): ScenarioMetrics {
+  const r = computeStudio(state);
+  return {
+    annualDemand: r.kpi.annualDemand,
+    monthlyFleetCost: r.kpi.monthlyFleetCost,
+    avgDeliveryMin: avgDeliveryMinutes(r, state.demand),
+    leadTimeDays: state.params.leadTimeDays,
+    safetyStock: r.kpi.safetyStock,
+    cycleKm: r.kpi.cycleKm,
+    monthlyKm: r.kpi.monthlyKm,
+    sites: siteAssignments(r),
+  };
+}
+
+export interface Delta {
+  /** b − a, treating a missing value as 0. */
+  delta: number;
+  /** Percentage change from a, or null when a is missing or zero. */
+  pct: number | null;
+  changed: boolean;
+}
+
+/** Difference of scenario B against scenario A for one figure. */
+export function scenarioDelta(a: number | null, b: number | null): Delta {
+  const av = a ?? 0;
+  const bv = b ?? 0;
+  const delta = bv - av;
+  const changed = (a === null) !== (b === null) || Math.abs(delta) > 1e-6 * Math.max(1, Math.abs(av), Math.abs(bv));
+  return { delta, pct: a !== null && b !== null && Math.abs(a) > 1e-9 ? (delta / a) * 100 : null, changed };
+}
+
+/** Per-site loads of two scenarios side by side; a site missing from one side is null. */
+export function compareSiteLoads(a: SiteAssignment[], b: SiteAssignment[]) {
+  const labels = [...a.map((s) => s.label), ...b.map((s) => s.label)].filter((l, i, all) => all.indexOf(l) === i);
+  return labels.map((label) => {
+    const sa = a.find((s) => s.label === label) ?? null;
+    const sb = b.find((s) => s.label === label) ?? null;
+    return { label, a: sa, b: sb, delta: scenarioDelta(sa ? sa.demand : null, sb ? sb.demand : null) };
+  });
+}
+
+export interface Takeaway {
+  /** Most loaded site, or null when there is no demand. */
+  topSite: SiteAssignment | null;
+  siteCount: number;
+  /** Largest fleet cost line, or null when there is no fleet cost. */
+  topCost: FleetItem | null;
+  /** Share of the monthly fleet total, 0 to 1. */
+  topCostShare: number;
+  /** Share of the fleet total from per-km lines (fuel, maintenance, tyres), 0 to 1. */
+  distanceShare: number;
+}
+
+/** Inputs for the one-line takeaway under the scorecard: busiest site and biggest cost driver. */
+export function keyTakeaway(result: StudioResult): Takeaway {
+  const sites = siteAssignments(result);
+  const top = sites.reduce<SiteAssignment | null>((best, s) => (best === null || s.demand > best.demand ? s : best), null);
+  const f = result.fleet;
+  const topCost =
+    f.total > 0 ? f.items.reduce<FleetItem | null>((best, i) => (best === null || i.value > best.value ? i : best), null) : null;
+  return {
+    topSite: top && top.demand > 0 ? top : null,
+    siteCount: sites.length,
+    topCost,
+    topCostShare: topCost && f.total > 0 ? topCost.value / f.total : 0,
+    distanceShare: f.total > 0 ? f.variable / f.total : 0,
+  };
+}
+
 /* ---------- Route editing (pure helpers) ---------- */
 
 export function moveStop(list: string[], index: number, delta: -1 | 1): string[] {

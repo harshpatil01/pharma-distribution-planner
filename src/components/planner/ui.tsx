@@ -1,27 +1,17 @@
 import { useId, type ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import { Download, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-export function SyntheticTag({ children = "Synthetic data" }: { children?: ReactNode }) {
-  return (
-    <span className="inline-flex items-center rounded-sm border border-notice/30 bg-notice/5 px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-notice uppercase">
-      {children}
-    </span>
-  );
-}
 
 export function ModuleHeader({
   icon: Icon,
   title,
   children,
   tryThis,
-  tag = "Synthetic data",
 }: {
   icon: LucideIcon;
   title: string;
   children: ReactNode;
   tryThis: string;
-  tag?: string;
 }) {
   return (
     <div className="grid gap-4 border-b border-border pb-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-end">
@@ -29,7 +19,6 @@ export function ModuleHeader({
         <div className="flex flex-wrap items-center gap-2">
           <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" strokeWidth={1.75} />
           <h3 className="text-2xl font-medium">{title}</h3>
-          <SyntheticTag>{tag}</SyntheticTag>
         </div>
         <div className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">{children}</div>
       </div>
@@ -188,7 +177,7 @@ export function Stat({
 /** Wrapper that lets wide tables scroll sideways on phones. */
 export function TableWrap({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="overflow-x-auto rounded-md border border-border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden">
+    <div role="region" aria-label={label} tabIndex={0} className="relative overflow-x-auto rounded-md border border-border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden">
       {children}
     </div>
   );
@@ -198,3 +187,18 @@ export const th = "px-3 py-2 text-left text-xs font-medium text-muted-foreground
 export const thR = "px-3 py-2 text-right text-xs font-medium text-muted-foreground whitespace-nowrap";
 export const td = "px-3 py-2 whitespace-nowrap";
 export const tdR = "tabular px-3 py-2 text-right font-mono whitespace-nowrap";
+
+/** "Download results (CSV)" with a screen-reader suffix saying which table. */
+export function DownloadButton({ onClick, what }: { onClick: () => void; what: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input bg-card px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+    >
+      <Download aria-hidden="true" className="size-4" />
+      Download results (CSV)
+      <span className="sr-only"> for {what}</span>
+    </button>
+  );
+}

@@ -1,7 +1,10 @@
 import { Gauge } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { comparePresets, fmt, type Kpis } from "@/lib/planner/model";
-import { ModuleHeader, Note, TableWrap, td, tdR, th, thR } from "./ui";
+import { downloadCsv } from "@/lib/download";
+import { round, toCsv, type CsvCell } from "@/lib/planner/export";
+import { comparePresets, computeStudio, fmt, keyTakeaway, type Kpis, type StudioResult } from "@/lib/planner/model";
+import { ScenarioCompare } from "./ScenarioCompare";
+import { DownloadButton, ModuleHeader, Note, TableWrap, td, tdR, th, thR } from "./ui";
 import type { ModuleId, ModuleProps } from "./studio-types";
 
 export const KPI_DEFS: { key: keyof Kpis; label: string; unit: string; from: ModuleId; fromLabel: string; format: (n: number) => string }[] = [
@@ -15,18 +18,49 @@ export const KPI_DEFS: { key: keyof Kpis; label: string; unit: string; from: Mod
   { key: "costPerKm", label: "Fleet cost per km", unit: "c.u. / km", from: "fleet", fromLabel: "Fleet", format: fmt.dp2 },
 ];
 
-export function KpiModule({ state, result, actions }: ModuleProps) {
+const pct = (n: number) => `${fmt.int(n * 100)}%`;
+
+/** One live sentence on the busiest warehouse and the biggest fleet cost driver. */
+function KeyTakeaway({ result }: { result: StudioResult }) {
+  const t = keyTakeaway(result);
+  const site = !t.topSite
+    ? "No demand is entered, so no warehouse carries any load."
+    : t.siteCount === 1
+      ? `All ${fmt.int(t.topSite.demand)} units a year run through the ${t.topSite.label}.`
+      : `${t.topSite.label} is the most loaded site, with ${fmt.int(t.topSite.demand)} units a year (${pct(t.topSite.share)} of demand).`;
+  const cost = !t.topCost
+    ? "No routes are planned, so there is no fleet cost."
+    : `${t.topCost.label} is the biggest cost driver at ${pct(t.topCostShare)} of ${fmt.money(result.fleet.total)} a month; distance-based lines (fuel, maintenance, tyres) make up ${pct(t.distanceShare)}.`;
+  return (
+    <p className="rounded-md border-l-2 border-primary bg-accent/60 px-3 py-2 text-sm text-foreground" aria-live="polite">
+      <span className="font-semibold">Key takeaway: </span>
+      {site} {cost}
+    </p>
+  );
+}
+
+export function KpiModule({ state, result, actions, scenarios }: ModuleProps) {
   const rows = comparePresets(state);
+  const downloadKpis = () => {
+    const extra = (["A", "B"] as const).flatMap((slot) => {
+      const s = scenarios[slot];
+      return s ? [{ label: `Scenario ${slot} (${s.name})`, kpi: computeStudio(s.state).kpi }] : [];
+    });
+    const cols = [{ label: "Current settings", kpi: result.kpi }, ...rows.map((r) => ({ label: r.preset.label, kpi: r.kpi })), ...extra];
+    const table: CsvCell[][] = [
+      ["Metric", "Unit", ...cols.map((c) => c.label)],
+      ...KPI_DEFS.map((k) => [k.label, k.unit, ...cols.map((c) => round(c.kpi[k.key], k.key === "costPerKm" ? 2 : 0))]),
+    ];
+    downloadCsv(toCsv(table), "synthetic-kpi-scorecard.csv");
+  };
   return (
     <div className="space-y-6">
       <ModuleHeader
         icon={Gauge}
         title="KPI & scenarios"
-        tryThis="Apply Network consolidation with the buttons above: safety stock falls while route distance and fleet cost rise."
+        tryThis="Save the Baseline as Scenario A, apply Network consolidation, then compare: safety stock falls while route distance and fleet cost rise."
       >
-        A live scorecard. Every figure is arithmetic on the synthetic controls in the other
-        modules. It shows no business impact, forecast accuracy, on-time delivery or adoption
-        metrics, because none exist for this prototype.
+        A live scorecard. Every figure is arithmetic on the controls in the other modules.
       </ModuleHeader>
 
       <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-live="polite">
@@ -48,13 +82,20 @@ export function KpiModule({ state, result, actions }: ModuleProps) {
         ))}
       </dl>
 
+      <KeyTakeaway result={result} />
+
+      <ScenarioCompare scenarios={scenarios} current={state} actions={actions} />
+
       <div>
-        <h4 className="text-lg font-medium">Scenario comparison</h4>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+          <h4 className="text-lg font-medium">Preset comparison</h4>
+          <DownloadButton what="KPI scorecard for current settings, every preset and saved scenarios" onClick={downloadKpis} />
+        </div>
         <p className="mt-1 mb-3 max-w-3xl text-sm text-muted-foreground">
           Each column applies one preset's assumptions to your current demand, routes and network
           weighting. {state.presetId ? "The highlighted column is the active preset." : "You are on a custom scenario, so no column is highlighted."}
         </p>
-        <TableWrap label="Scenario comparison">
+        <TableWrap label="Preset comparison">
           <table className="w-full text-sm">
             <caption className="sr-only">Synthetic KPIs under each scenario preset</caption>
             <thead className="border-b border-border bg-muted/50">

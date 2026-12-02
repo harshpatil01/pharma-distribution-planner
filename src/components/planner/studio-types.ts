@@ -17,10 +17,24 @@ export interface StudioActions {
   setWarehouse: (stage: StageId, option: string) => void;
   applyPreset: (id: PresetId) => void;
   goTo: (module: ModuleId) => void;
+  saveScenario: (slot: ScenarioSlot) => void;
+  restoreScenario: (slot: ScenarioSlot) => void;
+  clearScenarios: () => void;
 }
+
+export type ScenarioSlot = "A" | "B";
+
+/** A full copy of the studio state, saved for side-by-side comparison. */
+export interface SavedScenario {
+  name: string;
+  state: StudioState;
+}
+
+export type SavedScenarios = Partial<Record<ScenarioSlot, SavedScenario>>;
 
 export interface ModuleProps {
   state: StudioState;
   result: StudioResult;
   actions: StudioActions;
+  scenarios: SavedScenarios;
 }

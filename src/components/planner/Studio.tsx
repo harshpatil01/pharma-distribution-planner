@@ -11,7 +11,8 @@ import { KpiModule } from "./KpiModule";
 import { NetworkModule } from "./NetworkModule";
 import { OrderFlowModule } from "./OrderFlowModule";
 import { WarehouseModule } from "./WarehouseModule";
-import { isModuleId, type ModuleId, type ModuleProps, type StudioActions } from "./studio-types";
+import { ScenarioSaveControls } from "./ScenarioCompare";
+import { isModuleId, type ModuleId, type ModuleProps, type SavedScenarios, type StudioActions } from "./studio-types";
 
 const TABS: { id: ModuleId; label: string; icon: LucideIcon; Component: (p: ModuleProps) => ReactNode }[] = [
   { id: "network", label: "Network & zoning", icon: MapPinned, Component: NetworkModule },
@@ -29,9 +30,11 @@ interface StudioProps {
   state: StudioState;
   setState: Dispatch<SetStateAction<StudioState>>;
   result: StudioResult;
+  scenarios: SavedScenarios;
+  setScenarios: Dispatch<SetStateAction<SavedScenarios>>;
 }
 
-export function Studio({ module, onModuleChange, state, setState, result }: StudioProps) {
+export function Studio({ module, onModuleChange, state, setState, result, scenarios, setScenarios }: StudioProps) {
   const activePreset = PRESETS.find((p) => p.id === state.presetId);
 
   const actions: StudioActions = {
@@ -48,6 +51,13 @@ export function Studio({ module, onModuleChange, state, setState, result }: Stud
       onModuleChange(m);
       document.getElementById("studio-tabs")?.scrollIntoView({ block: "start" });
     },
+    saveScenario: (slot) =>
+      setScenarios((all) => ({ ...all, [slot]: { name: activePreset?.label ?? "Custom settings", state } })),
+    restoreScenario: (slot) => {
+      const saved = scenarios[slot];
+      if (saved) setState(saved.state);
+    },
+    clearScenarios: () => setScenarios({}),
   };
 
   const strip = [
@@ -108,6 +118,14 @@ export function Studio({ module, onModuleChange, state, setState, result }: Stud
             Presets set assumptions only. Your demand edits, routes and warehouse choices are kept.
           </p>
 
+          <div className="mt-4 border-t border-border pt-4">
+            <ScenarioSaveControls
+              scenarios={scenarios}
+              actions={actions}
+              onCompare={module === "kpi" ? undefined : () => actions.goTo("kpi")}
+            />
+          </div>
+
           <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-4 sm:grid-cols-3 lg:grid-cols-5" aria-label="Live scorecard" aria-live="polite">
             {strip.map((s) => (
               <div key={s.label} className="min-w-0">
@@ -143,7 +161,7 @@ export function Studio({ module, onModuleChange, state, setState, result }: Stud
           </div>
           {TABS.map((t) => (
             <TabsContent key={t.id} value={t.id} className="mt-6">
-              <t.Component state={state} result={result} actions={actions} />
+              <t.Component state={state} result={result} actions={actions} scenarios={scenarios} />
             </TabsContent>
           ))}
         </Tabs>

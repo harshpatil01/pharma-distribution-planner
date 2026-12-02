@@ -90,14 +90,12 @@ export function OrderFlowModule({ state, result, actions }: ModuleProps) {
       <ModuleHeader
         icon={Workflow}
         title="IT & order flow"
-        tag="Conceptual mock-up"
         tryThis="Pick a market, step through to Route assigned, then remove that market from its route in Distribution and come back."
       >
         A conceptual order-to-dispatch walk-through that reads live values from the other modules.
-        It is a mock-up, not a connected WMS or ERP, and not a deployed workflow.
       </ModuleHeader>
 
-      <Panel title="Mock order (synthetic)">
+      <Panel title="Mock order">
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_12rem]">
           <div className="min-w-0">
             <label htmlFor="order-market" className="mb-1.5 block text-sm font-medium">Ordering market</label>
