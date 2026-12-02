@@ -1,5 +1,5 @@
 /**
- * Poland Regional Distribution Planner: synthetic data and scenario presets.
+ * Pharma Distribution Planning: synthetic data and scenario presets.
  *
  * Every value in this file was invented for this 2026 learning prototype. Market
  * labels are neutral codes, positions are schematic, and no figure, place name,

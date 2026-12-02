@@ -63,12 +63,16 @@ export function Intro({ result, onOpenModule }: { result: StudioResult; onOpenMo
         <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-center">
           <p className="text-sm text-muted-foreground">Interactive supply-chain planning studio</p>
           <h1 className="mt-3 max-w-3xl text-4xl leading-tight font-medium text-foreground sm:text-5xl">
-            Poland Regional Distribution Planner
+            Pharma Distribution Planning
           </h1>
+          <p className="mt-3 max-w-2xl text-sm font-medium leading-relaxed text-foreground sm:text-base">
+            Poland regional distribution network · interactive rebuild of an SRH Hamburg university
+            project (May–Jun 2024)
+          </p>
           <p className="mt-4 max-w-2xl text-base leading-relaxed sm:text-lg text-muted-foreground">
-            A supply-chain planning studio on synthetic data: see how zoning, inventory, routes,
-            fleet costs, warehouse processes and order flow connect, and how each assumption moves
-            the numbers.
+            Excel-style distribution plan for a pharmaceutical network in Poland: city-level demand,
+            regional warehouses, delivery routes, transport lead times, operating costs and safety
+            stock.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="#studio" className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden">

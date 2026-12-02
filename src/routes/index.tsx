@@ -2,7 +2,7 @@ import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { Planner } from "@/components/planner/Planner";
 import { isModuleId } from "@/components/planner/studio-types";
 
-const TITLE = "Poland Regional Distribution Planner · Interactive learning prototype";
+const TITLE = "Pharma Distribution Planning — interactive demo";
 const DESCRIPTION =
   "A supply-chain planning studio on fully synthetic data: zoning, safety stock, route sequences, fleet cost, warehouse options, a mock order flow and a live scorecard. An independent 2026 rebuild informed by SRH Hamburg coursework.";
 

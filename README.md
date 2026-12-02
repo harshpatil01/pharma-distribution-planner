@@ -1,10 +1,16 @@
-# Poland Regional Distribution Planner
+# Pharma Distribution Planning
+
+*Poland regional distribution network · interactive rebuild of an SRH Hamburg university project (May–Jun 2024)*
+
+Excel-style distribution plan for a pharmaceutical network in Poland: city-level demand, regional warehouses, delivery routes, transport lead times, operating costs and safety stock.
 
 An interactive supply-chain planning studio on synthetic data. Seven linked modules show how zoning, inventory, delivery routes, fleet costs, warehouse processes and order flow connect, and how each assumption moves the numbers.
 
 > **Learning prototype · synthetic data · independent 2026 rebuild of SRH Hamburg coursework (May–Jun 2024) · built with Lovable and AI assistance.** Every market, demand figure, position, cost, lead time and result is invented; the distributor is fictional and the map is schematic. Limitations are listed once, under [Limitations](#limitations).
 
-**Live demo:** [hub-and-harbor-scenarios.lovable.app](https://hub-and-harbor-scenarios.lovable.app)
+**Live demo:** [pharma-distribution-planning.lovable.app](https://pharma-distribution-planning.lovable.app)
+
+**Code:** [github.com/harshpatil01/pharma-distribution-planning](https://github.com/harshpatil01/pharma-distribution-planning)
 
 **Built by** Harsh Patil · [LinkedIn](https://linkedin.com/in/harshpatil05) · [GitHub](https://github.com/harshpatil01)
 

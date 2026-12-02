@@ -1,5 +1,5 @@
 /**
- * Poland Regional Distribution Planner: every calculation in the studio.
+ * Pharma Distribution Planning: every calculation in the studio.
  *
  * Pure functions on synthetic inputs (see data.ts). These are independently
  * chosen textbook models for a learning prototype; they are not a reproduction

@@ -80,14 +80,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Poland Regional Distribution Planner" },
+      { title: "Pharma Distribution Planning — interactive demo" },
       {
         name: "description",
         content:
           "Interactive supply-chain planning studio on synthetic data: zoning, inventory, routes, fleet cost and KPIs.",
       },
       { name: "author", content: "Harsh Patil" },
-      { property: "og:title", content: "Poland Regional Distribution Planner" },
+      { property: "og:title", content: "Pharma Distribution Planning — interactive demo" },
       {
         property: "og:description",
         content:
